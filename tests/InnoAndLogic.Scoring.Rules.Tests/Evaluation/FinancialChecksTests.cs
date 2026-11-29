@@ -136,8 +136,8 @@ public class FinancialChecksTests {
         AssertOutcome(CheckOutcome.Fail, 6, WithFinancial(f => f with { AverageNetIncome = 50_000_000m }));          // exactly 5
         AssertOutcome(CheckOutcome.NotAvailable, 6, Passing(), NoRate);
         Assert.Equal(9m, Check(7, Passing()).Figure);
-        AssertOutcome(CheckOutcome.Fail, 7, WithFinancial(f => f with { LowerEarnings = 80_000_000m }));             // exactly 8
-        AssertOutcome(CheckOutcome.Pass, 7, WithFinancial(f => f with { LowerEarnings = 80_000_001m }));
+        AssertOutcome(CheckOutcome.Pass, 7, WithFinancial(f => f with { LowerEarnings = 80_000_000m }));             // exactly 8 (≥, as checks 6 and 7)
+        AssertOutcome(CheckOutcome.Fail, 7, WithFinancial(f => f with { LowerEarnings = 79_900_000m }));             // 7.99
         AssertOutcome(CheckOutcome.NotAvailable, 7, WithFinancial(f => f with { LowerEarnings = null }));
         AssertOutcome(CheckOutcome.Fail, 8, WithFinancial(f => f with { AverageNetIncome = 400_000_000m }));         // exactly 40
         AssertOutcome(CheckOutcome.NotAvailable, 8, Passing(), marketCap: null);
@@ -145,7 +145,7 @@ public class FinancialChecksTests {
 
     [Fact]
     public void F7_FollowsTheConfiguredYield() {
-        IReadOnlyList<CheckResult> checks = FinancialChecks.Evaluate(Passing(), Same, 1_000_000_000m, Rules with { FinancialLowerEarningsYieldPct = 9m });
+        IReadOnlyList<CheckResult> checks = FinancialChecks.Evaluate(Passing(), Same, 1_000_000_000m, Rules with { FinancialLowerEarningsYieldPct = 9.5m });
 
         Assert.Equal(CheckOutcome.Fail, checks[6].Outcome);
     }

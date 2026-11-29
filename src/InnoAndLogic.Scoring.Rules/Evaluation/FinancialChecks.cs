@@ -36,7 +36,7 @@ internal static class FinancialChecks {
             Checks.Positive(4, "Earnings positive", financial.AverageNetIncome),
             Checks.Positive(5, "Economic earnings positive", financial.AverageEconomicEarnings),
             Checks.Above(6, "Return big enough", netIncomeYield, MinEarningsYieldPct),
-            Checks.Above(7, "Return on lower earnings", Checks.ReturnPct(financial.LowerEarnings, r, marketCap), rules.FinancialLowerEarningsYieldPct),
+            Checks.AtLeast(7, "Return on lower earnings", Checks.ReturnPct(financial.LowerEarnings, r, marketCap), rules.FinancialLowerEarningsYieldPct),
             Checks.Below(8, "Return not too big", netIncomeYield, MaxEarningsYieldPct),
             Payout(financial),
             Quality(financial),
