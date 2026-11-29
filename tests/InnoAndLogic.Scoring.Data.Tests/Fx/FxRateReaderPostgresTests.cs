@@ -79,4 +79,54 @@ public class FxRateReaderPostgresTests {
 
         await transaction.RollbackAsync();
     }
+
+    [PostgresFact]
+    public async Task Store_InsertsNewRowsAndKeepsTheFirstStoredValue() {
+        string connectionString = PostgresFactAttribute.ConnectionString!;
+        SharedSchemaMigrations.Up(NullLoggerFactory.Instance, connectionString);
+        await using NpgsqlDataSource dataSource = NpgsqlDataSource.Create(connectionString);
+        FxRateStore store = new(dataSource);
+        List<FxRateRow> first = new() {
+            new(new DateOnly(1999, 10, 28), "USD", "CAD", 1.46m, "boc"),
+            new(new DateOnly(1999, 10, 29), "USD", "CAD", 1.47m, "boc"),
+        };
+        List<FxRateRow> again = new() {
+            new(new DateOnly(1999, 10, 29), "USD", "CAD", 9.99m, "boc"),   // a restatement: ignored
+            new(new DateOnly(1999, 10, 29), "CAD", "EUR", 0.64m, "frankfurter-ecb"),
+        };
+
+        try {
+            Result<int> inserted = await store.Upsert(first, CancellationToken.None);
+            Result<int> insertedAgain = await store.Upsert(again, CancellationToken.None);
+
+            Assert.Equal(2, inserted.Value);
+            Assert.Equal(1, insertedAgain.Value);
+            Result<FxConversion?> usd = await new FxRateReader(dataSource, maxLagDays: 7).GetScoringRate("USD", "CAD", ScoringDate, CancellationToken.None);
+            Assert.Equal(1.47m, usd.Value!.Rate);
+        } finally {
+            await using NpgsqlCommand cleanUp = dataSource.CreateCommand("DELETE FROM scoring_shared.fx_rates WHERE rate_date < '2000-01-01'");
+            await cleanUp.ExecuteNonQueryAsync();
+        }
+    }
+
+    [PostgresFact]
+    public async Task Store_SplitsALargeUpsertIntoBatches() {
+        string connectionString = PostgresFactAttribute.ConnectionString!;
+        SharedSchemaMigrations.Up(NullLoggerFactory.Instance, connectionString);
+        await using NpgsqlDataSource dataSource = NpgsqlDataSource.Create(connectionString);
+        List<FxRateRow> rows = new();
+        for (int day = 0; day < 2500; day++)
+            rows.Add(new FxRateRow(new DateOnly(1980, 1, 1).AddDays(day), "USD", "CAD", 1m + day / 10000m, "boc"));
+
+        try {
+            Result<int> inserted = await new FxRateStore(dataSource).Upsert(rows, CancellationToken.None);
+
+            Assert.Equal(2500, inserted.Value);
+            await using NpgsqlCommand count = dataSource.CreateCommand("SELECT count(*) FROM scoring_shared.fx_rates WHERE rate_date < '1990-01-01'");
+            Assert.Equal(2500L, (long)(await count.ExecuteScalarAsync())!);
+        } finally {
+            await using NpgsqlCommand cleanUp = dataSource.CreateCommand("DELETE FROM scoring_shared.fx_rates WHERE rate_date < '1990-01-01'");
+            await cleanUp.ExecuteNonQueryAsync();
+        }
+    }
 }

@@ -7,7 +7,8 @@ Shared value-scoring rules for two stock screeners: EDGAR (US filers) and tsx-ag
 - [1. Packages](#1-packages)
 - [2. Building](#2-building)
 - [3. Conventions](#3-conventions)
-- [4. License](#4-license)
+- [4. FX Rates](#4-fx-rates)
+- [5. License](#5-license)
 
 ## 1. Packages
 
@@ -36,6 +37,12 @@ dotnet test -c Release
 - All amounts are `decimal`.
 - xUnit, tests first. Test cases use synthetic figures only.
 
-## 4. License
+## 4. FX Rates
+
+`InnoAndLogic.Scoring.Data` stores daily FX rates against the Canadian dollar in the shared `scoring_shared.fx_rates` table. **The rates are from the Bank of Canada** ([Valet API](https://www.bankofcanada.ca/valet/docs), [terms](https://www.bankofcanada.ca/terms/)); applications that show them name the Bank of Canada as their source. When the Bank of Canada has no rate for a currency, the European Central Bank's reference rate is used, through [Frankfurter](https://frankfurter.dev).
+
+Each score uses the rates of the last month-end strictly before its scoring date.
+
+## 5. License
 
 MIT. See [LICENSE](LICENSE).
