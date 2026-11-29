@@ -85,4 +85,17 @@ internal static class TestInputs {
             LatestAnnualTotalAssets = 10_000m,
         };
     }
+
+    /// <summary>A US-dollar quote on 2026-11-28 (month-end target 2026-10-31), with no FX rates.</summary>
+    internal static MarketInput Market(decimal? price = 10m, long? shares = 1_000_000) => new(
+        PricePerShare: price,
+        PriceDate: Date("2026-11-27"),
+        PriceCurrency: "USD",
+        SharesOutstanding: shares,
+        ReportingToPrice: null,
+        UsdToPrice: null,
+        ReportingCurrencyOverride: null,
+        ScoringDate: Date("2026-11-28"));
+
+    internal static FxConversion Rate(decimal rate, string rateDate, string source = "boc") => new(rate, Date(rateDate), source);
 }

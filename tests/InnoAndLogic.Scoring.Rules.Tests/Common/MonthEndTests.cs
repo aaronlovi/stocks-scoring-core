@@ -29,4 +29,13 @@ public class MonthEndTests {
     public void Target_ForTheFirstRepresentableMonth_Throws() {
         Assert.Throws<ArgumentOutOfRangeException>(() => MonthEnd.Target(new DateOnly(1, 1, 15)));
     }
+
+    [Theory]
+    [InlineData("2026-10-31", true)]   // on the target
+    [InlineData("2026-10-24", true)]   // 7 days before
+    [InlineData("2026-10-23", false)]  // 8 days before
+    [InlineData("2026-11-01", false)]  // after the target
+    public void IsWithinLag_AcceptsRatesUpToTheLagBeforeTheTarget(string rateDate, bool expected) {
+        Assert.Equal(expected, MonthEnd.IsWithinLag(DateOnly.Parse(rateDate), DateOnly.Parse("2026-10-31"), maxLagDays: 7));
+    }
 }
