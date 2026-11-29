@@ -152,4 +152,39 @@ public class EvaluatorTests {
         Assert.Equal(17, encoded.Length);
         Assert.Equal('O', encoded[0]);
     }
+
+    [Theory]
+    [InlineData(FinancialGroup.Bank, Scorecard.Bank, 'B')]
+    [InlineData(FinancialGroup.Lender, Scorecard.Lender, 'L')]
+    [InlineData(FinancialGroup.Insurer, Scorecard.Insurer, 'I')]
+    [InlineData(FinancialGroup.Investment, Scorecard.Investment, 'V')]
+    public void Evaluate_ScoresAFinancialGroupOnItsScorecard(FinancialGroup group, Scorecard expected, char letter) {
+        CompanyInput input = Bank("2025-12-31", "2024-12-31", "2023-12-31", "2022-12-31") with { Group = group };
+        CompanyFigures figures = Aggregator.Aggregate(input, new AggregationRules()).Value!;
+
+        ScoreResult score = Evaluator.Evaluate(figures, Market(price: 10m, shares: 100), Rules).Value!;
+
+        Assert.Equal(expected, score.Scorecard);
+        Assert.Equal(16, score.Checks.Count);
+        Assert.Equal("Capital", score.Checks[0].Name);
+        Assert.Equal(1_000m, score.MarketCap);
+        Assert.NotNull(score.DebtToEquity);
+        Assert.NotNull(score.PriceToBook);
+        Assert.Null(score.DebtToBook);
+        Assert.Null(score.EstimatedReturnCashFlow);
+        Assert.Null(score.EstimatedReturnOwnerEarnings);
+        Assert.NotNull(score.DisplayFigures.Financial);
+        Assert.Equal(letter, ScoreEncoding.Encode(score)[0]);
+    }
+
+    [Fact]
+    public void Evaluate_UsesTheFinancialMaxPrice() {
+        CompanyFigures figures = Aggregator.Aggregate(Bank("2025-12-31", "2024-12-31", "2023-12-31", "2022-12-31"), new AggregationRules()).Value!;
+        figures = figures with { Financial = figures.Financial! with { BookMultiple = 1m } };
+
+        ScoreResult score = Evaluator.Evaluate(figures, Market(price: 10m, shares: 100), Rules).Value!;
+
+        // min(1 × TCE 1,000, 12.5 × lower earnings 20) ÷ 100
+        Assert.Equal(2.5m, score.MaxPrice);
+    }
 }

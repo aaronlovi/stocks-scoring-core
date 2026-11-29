@@ -1,4 +1,5 @@
 using InnoAndLogic.Scoring.Rules.Aggregation;
+using InnoAndLogic.Scoring.Rules.Common;
 using InnoAndLogic.Scoring.Rules.Evaluation;
 using InnoAndLogic.Scoring.Rules.Options;
 using Xunit;
@@ -74,5 +75,28 @@ public class MaxPriceTests {
     [InlineData(15.0, -2.0, null)]
     public void Upside_IsTheMaxPriceOverThePriceLessOne(double? maxPrice, double? price, double? expected) {
         Assert.Equal((decimal?)expected, MaxPrice.Upside((decimal?)maxPrice, (decimal?)price));
+    }
+
+    // --- financial ---
+
+    private static CompanyFigures Bank(decimal? multiple, decimal? tangible, decimal? lower) => new() {
+        Group = FinancialGroup.Bank,
+        Financial = new FinancialFigures { BookMultiple = multiple, TangibleCommonEquity = tangible, LowerEarnings = lower },
+    };
+
+    [Fact]
+    public void Financial_IsTheLowerOfTheMultipleOfTangibleEquityAndTheEarningsValue() {
+        Assert.Equal(15m, MaxPrice.Financial(Bank(1.5m, 1_000m, 200m), Same, 100, Rules));     // min(1,500, 2,500) ÷ 100
+        Assert.Equal(12.5m, MaxPrice.Financial(Bank(3m, 1_000m, 100m), Same, 100, Rules));     // min(3,000, 1,250) ÷ 100
+    }
+
+    [Fact]
+    public void Financial_WithAMissingInputOrNoPositiveValue_IsNull() {
+        Assert.Null(MaxPrice.Financial(Bank(null, 1_000m, 200m), Same, 100, Rules));
+        Assert.Null(MaxPrice.Financial(Bank(1.5m, null, 200m), Same, 100, Rules));
+        Assert.Null(MaxPrice.Financial(Bank(1.5m, 1_000m, null), Same, 100, Rules));
+        Assert.Null(MaxPrice.Financial(Bank(0m, 1_000m, 200m), Same, 100, Rules));
+        Assert.Null(MaxPrice.Financial(Bank(1.5m, 1_000m, 200m), Same with { ReportingToPriceRate = null }, 100, Rules));
+        Assert.Null(MaxPrice.Financial(new CompanyFigures(), Same, 100, Rules));
     }
 }

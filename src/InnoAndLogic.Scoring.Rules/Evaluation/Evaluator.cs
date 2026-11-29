@@ -27,18 +27,36 @@ public static class Evaluator {
         Result marketResult = InputValidator.Validate(market);
         if (marketResult.IsFailure)
             return Result<ScoreResult>.Failure(marketResult.ErrorCode, marketResult.ErrorMessage);
-        if (figures.Group != FinancialGroup.None)
-            throw new NotImplementedException("The financial scorecards arrive with task C12.");
-
         Conversion conversion = Conversion.Resolve(figures, market, rules);
         decimal? marketCap = Conversion.MarketCap(market);
-        IReadOnlyList<CheckResult> checks = OrdinaryChecks.Evaluate(figures, conversion, marketCap, rules);
-        decimal? maxPrice = MaxPrice.Ordinary(figures, conversion, market.SharesOutstanding, rules);
 
+        if (figures.Group == FinancialGroup.None) {
+            IReadOnlyList<CheckResult> ordinaryChecks = OrdinaryChecks.Evaluate(figures, conversion, marketCap, rules);
+            return Result<ScoreResult>.Success(Assemble(
+                Scorecard.Ordinary, ordinaryChecks, figures, market, conversion, marketCap,
+                MaxPrice.Ordinary(figures, conversion, market.SharesOutstanding, rules), rules,
+                debtToBook: FigureOf(ordinaryChecks, 10),
+                estimatedReturnCashFlow: FigureOf(ordinaryChecks, 6),
+                estimatedReturnOwnerEarnings: FigureOf(ordinaryChecks, 7)));
+        }
+
+        // A financial scorecard: the ordinary debt-to-book and estimated-return columns stay null (LLD 7.5).
+        IReadOnlyList<CheckResult> financialChecks = FinancialChecks.Evaluate(figures, conversion, marketCap, rules);
         return Result<ScoreResult>.Success(Assemble(
-            Scorecard.Ordinary, checks, figures, market, conversion, marketCap, maxPrice, rules,
-            debtToBook: FigureOf(checks, 10), estimatedReturnCashFlow: FigureOf(checks, 6), estimatedReturnOwnerEarnings: FigureOf(checks, 7)));
+            ScorecardOf(figures.Group), financialChecks, figures, market, conversion, marketCap,
+            MaxPrice.Financial(figures, conversion, market.SharesOutstanding, rules), rules,
+            debtToBook: null, estimatedReturnCashFlow: null, estimatedReturnOwnerEarnings: null));
     }
+
+    /// <summary>The scorecard of a financial group.</summary>
+    internal static Scorecard ScorecardOf(FinancialGroup group) => group switch {
+        FinancialGroup.None => Scorecard.Ordinary,
+        FinancialGroup.Bank => Scorecard.Bank,
+        FinancialGroup.Lender => Scorecard.Lender,
+        FinancialGroup.Insurer => Scorecard.Insurer,
+        FinancialGroup.Investment => Scorecard.Investment,
+        _ => throw new ArgumentOutOfRangeException(nameof(group), group, "Unknown financial group."),
+    };
 
     /// <summary>The figure of the check numbered <paramref name="number"/>.</summary>
     private static decimal? FigureOf(IReadOnlyList<CheckResult> checks, int number) {
@@ -76,8 +94,8 @@ public static class Evaluator {
             ComputableChecks: checks.Count - notAvailable,
             NotAvailableChecks: notAvailable,
             MarketCap: marketCap,
-            DebtToEquity: OrdinaryChecks.Ratio(figures.TotalDebt, figures.Equity),
-            PriceToBook: OrdinaryChecks.Ratio(marketCap, figures.BookValue * conversion.ReportingToPriceRate),
+            DebtToEquity: Checks.Ratio(figures.TotalDebt, figures.Equity),
+            PriceToBook: Checks.Ratio(marketCap, figures.BookValue * conversion.ReportingToPriceRate),
             DebtToBook: debtToBook,
             EstimatedReturnCashFlow: estimatedReturnCashFlow,
             EstimatedReturnOwnerEarnings: estimatedReturnOwnerEarnings,

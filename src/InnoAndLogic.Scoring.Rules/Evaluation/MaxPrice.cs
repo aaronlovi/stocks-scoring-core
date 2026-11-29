@@ -22,6 +22,20 @@ internal static class MaxPrice {
         return PerShare(value, conversion, sharesOutstanding);
     }
 
+    /// <summary>
+    /// Min(book multiple × tangible common equity, k × lower earnings) × r ÷ shares (F-MP); null on the same terms as
+    /// the ordinary max price.
+    /// </summary>
+    internal static decimal? Financial(CompanyFigures figures, Conversion conversion, long? sharesOutstanding, EvaluationRules rules) {
+        decimal k = 100m / rules.MaxPriceTargetReturnPct;
+        if (figures.Financial is not FinancialFigures financial
+            || financial.BookMultiple is not decimal multiple
+            || financial.TangibleCommonEquity is not decimal tangible
+            || financial.LowerEarnings is not decimal lowerEarnings)
+            return null;
+        return PerShare(decimal.Min(multiple * tangible, k * lowerEarnings), conversion, sharesOutstanding);
+    }
+
     /// <summary>A company value × r ÷ shares; null without r, without a positive share count, or when it is ≤ 0 (W-9).</summary>
     internal static decimal? PerShare(decimal value, Conversion conversion, long? sharesOutstanding) {
         if (conversion.ReportingToPriceRate is not decimal rate || sharesOutstanding is not long shares || shares <= 0)

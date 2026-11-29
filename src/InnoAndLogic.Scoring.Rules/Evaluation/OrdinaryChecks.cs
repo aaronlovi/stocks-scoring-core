@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Globalization;
 using InnoAndLogic.Scoring.Rules.Aggregation;
@@ -17,7 +16,6 @@ internal static class OrdinaryChecks {
     internal const decimal MaxEstimatedReturnPct = 40m;
     internal const decimal MaxDebtToBook = 1m;
     internal const int MinHistoryYears = 4;
-    internal const decimal MinRoePct = 10m;
 
     /// <summary>
     /// All 16 ordinary checks on unconverted <paramref name="figures"/>: amounts compared with the price or the floor are converted
@@ -27,43 +25,35 @@ internal static class OrdinaryChecks {
         decimal? r = conversion.ReportingToPriceRate;
         decimal? cashFlowEarnings = figures.AverageNetCashFlow + figures.AverageDividends;
         decimal? lowerOwnerEarnings = LowerOwnerEarnings(figures.AverageOwnerEarnings, figures.LatestOwnerEarnings);
-        decimal? cashFlowReturn = ReturnPct(cashFlowEarnings, r, marketCap);
-        decimal? ownerEarningsReturn = ReturnPct(lowerOwnerEarnings, r, marketCap);
+        decimal? cashFlowReturn = Checks.ReturnPct(cashFlowEarnings, r, marketCap);
+        decimal? ownerEarningsReturn = Checks.ReturnPct(lowerOwnerEarnings, r, marketCap);
 
         return new List<CheckResult> {
             RatioBelow(1, "Debt to equity", figures.TotalDebt, figures.Equity, MaxDebtToEquity),
             BookValue(figures, conversion, rules),
             PriceToBook(figures, r, marketCap),
-            Positive(4, "Avg net cash flow", figures.AverageNetCashFlow),
-            Positive(5, "Avg owner earnings", figures.AverageOwnerEarnings),
-            AtLeast(6, "Est. return CF big enough", cashFlowReturn, rules.MaxPriceTargetReturnPct),
-            AtLeast(7, "Est. return OE big enough", ownerEarningsReturn, rules.MaxPriceTargetReturnPct),
-            Below(8, "Est. return CF not too big", cashFlowReturn, MaxEstimatedReturnPct),
-            Below(9, "Est. return OE not too big", ReturnPct(figures.AverageOwnerEarnings, r, marketCap), MaxEstimatedReturnPct),
+            Checks.Positive(4, "Avg net cash flow", figures.AverageNetCashFlow),
+            Checks.Positive(5, "Avg owner earnings", figures.AverageOwnerEarnings),
+            Checks.AtLeast(6, "Est. return CF big enough", cashFlowReturn, rules.MaxPriceTargetReturnPct),
+            Checks.AtLeast(7, "Est. return OE big enough", ownerEarningsReturn, rules.MaxPriceTargetReturnPct),
+            Checks.Below(8, "Est. return CF not too big", cashFlowReturn, MaxEstimatedReturnPct),
+            Checks.Below(9, "Est. return OE not too big", Checks.ReturnPct(figures.AverageOwnerEarnings, r, marketCap), MaxEstimatedReturnPct),
             RatioBelow(10, "Debt to book", figures.TotalDebt, figures.BookValue, MaxDebtToBook),
-            Positive(11, "Retained earnings positive", figures.AdjustedRetainedEarnings),
+            Checks.Positive(11, "Retained earnings positive", figures.AdjustedRetainedEarnings),
             History(figures.HistoryYears),
-            Positive(13, "Retained earnings increased", figures.AdjustedRetainedEarnings - figures.OldestRetainedEarnings),
-            Roe(14, "ROE (CF)", figures.RoeCashFlow),
-            Roe(15, "ROE (OE)", figures.RoeOwnerEarnings),
+            Checks.Positive(13, "Retained earnings increased", figures.AdjustedRetainedEarnings - figures.OldestRetainedEarnings),
+            Checks.Roe(14, "ROE (CF)", figures.RoeCashFlow),
+            Checks.Roe(15, "ROE (OE)", figures.RoeOwnerEarnings),
             RoeConsistency(figures.RoeOwnerEarnings, rules),
         };
     }
 
-    /// <summary>100 × earnings × r ÷ market cap; null when an input is missing.</summary>
-    internal static decimal? ReturnPct(decimal? earnings, decimal? r, decimal? marketCap) =>
-        earnings is decimal amount && r is decimal rate && marketCap is decimal cap ? 100m * amount * rate / cap : null;
-
-    /// <summary>numerator ÷ denominator; null without the denominator or when it is 0 (the ratio is shown when negative).</summary>
-    internal static decimal? Ratio(decimal? numerator, decimal? denominator) =>
-        denominator is decimal value && value != 0m ? numerator / value : null;
-
     /// <summary>A ratio check with the sign rule: N/A without the denominator, Fail when it is ≤ 0, else Pass below the limit.</summary>
-    private static CheckResult RatioBelow(int number, string name, decimal numerator, decimal? denominator, decimal limit) {
-        string threshold = Threshold("< ", limit);
+    internal static CheckResult RatioBelow(int number, string name, decimal numerator, decimal? denominator, decimal limit) {
+        string threshold = Checks.Threshold("< ", limit);
         if (denominator is not decimal value)
             return new CheckResult(number, name, null, threshold, CheckOutcome.NotAvailable);
-        decimal? ratio = Ratio(numerator, value);
+        decimal? ratio = Checks.Ratio(numerator, value);
         CheckOutcome outcome = value <= 0m ? CheckOutcome.Fail : (ratio < limit ? CheckOutcome.Pass : CheckOutcome.Fail);
         return new CheckResult(number, name, ratio, threshold, outcome);
     }
@@ -79,8 +69,8 @@ internal static class OrdinaryChecks {
         const int Number = 2;
         const string Name = "Book value";
         if (conversion.BookValueFloor is not decimal floor)
-            return new CheckResult(Number, Name, null, Threshold("> ", rules.BookValueFloorUsd) + " USD", CheckOutcome.NotAvailable);
-        string threshold = Threshold("> ", floor) + " " + conversion.PriceCurrency;
+            return new CheckResult(Number, Name, null, Checks.Threshold("> ", rules.BookValueFloorUsd) + " USD", CheckOutcome.NotAvailable);
+        string threshold = Checks.Threshold("> ", floor) + " " + conversion.PriceCurrency;
         decimal? converted = figures.BookValue * conversion.ReportingToPriceRate;
         if (converted is not decimal bookValue)
             return new CheckResult(Number, Name, null, threshold, CheckOutcome.NotAvailable);
@@ -90,20 +80,12 @@ internal static class OrdinaryChecks {
     private static CheckResult PriceToBook(CompanyFigures figures, decimal? r, decimal? marketCap) {
         const int Number = 3;
         const string Name = "Price to book";
-        string threshold = Threshold("≤ ", MaxPriceToBook);
+        string threshold = Checks.Threshold("≤ ", MaxPriceToBook);
         if (marketCap is not decimal cap || figures.BookValue is not decimal bookValue || r is not decimal rate)
             return new CheckResult(Number, Name, null, threshold, CheckOutcome.NotAvailable);
-        decimal? priceToBook = Ratio(cap, bookValue * rate);
+        decimal? priceToBook = Checks.Ratio(cap, bookValue * rate);
         CheckOutcome outcome = bookValue <= 0m ? CheckOutcome.Fail : (priceToBook <= MaxPriceToBook ? CheckOutcome.Pass : CheckOutcome.Fail);
         return new CheckResult(Number, Name, priceToBook, threshold, outcome);
-    }
-
-    /// <summary>An ROE check: Fail on the sign rule (even without a value), else N/A without a value, else Pass at ≥ 10%.</summary>
-    internal static CheckResult Roe(int number, string name, RoeResult roe) {
-        string threshold = Threshold("≥ ", MinRoePct);
-        if (roe.SignFail)
-            return new CheckResult(number, name, roe.Value, threshold, CheckOutcome.Fail);
-        return new CheckResult(number, name, roe.Value, threshold, Outcome(roe.Value, value => value >= MinRoePct));
     }
 
     /// <summary>
@@ -121,7 +103,7 @@ internal static class OrdinaryChecks {
 
         int passingYears = 0;
         for (int i = 0; i < usableYears; i++) {
-            if (roe.Years[i].Pct >= MinRoePct)
+            if (roe.Years[i].Pct >= Checks.MinRoePct)
                 passingYears++;
         }
         int allowedMisses = rules.RoeConsistencyWindowYears - rules.RoeConsistencyMinYears;
@@ -130,25 +112,8 @@ internal static class OrdinaryChecks {
         return new CheckResult(Number, Name, passingYears, threshold, passingYears >= requiredYears ? CheckOutcome.Pass : CheckOutcome.Fail);
     }
 
-    private static CheckResult History(int historyYears) =>
-        new(12, "History long enough", historyYears, Threshold("≥ ", MinHistoryYears),
+    /// <summary>Check 12 and F-12: at least four window years; never N/A.</summary>
+    internal static CheckResult History(int historyYears) =>
+        new(12, "History long enough", historyYears, Checks.Threshold("≥ ", MinHistoryYears),
             historyYears >= MinHistoryYears ? CheckOutcome.Pass : CheckOutcome.Fail);
-
-    internal static CheckResult Positive(int number, string name, decimal? figure) => Above(number, name, figure, 0m);
-
-    internal static CheckResult Above(int number, string name, decimal? figure, decimal limit) =>
-        new(number, name, figure, Threshold("> ", limit), Outcome(figure, value => value > limit));
-
-    /// <summary>Pass at or above <paramref name="limit"/>: checks 6 and 7 use the max price's target return (Q-28).</summary>
-    internal static CheckResult AtLeast(int number, string name, decimal? figure, decimal limit) =>
-        new(number, name, figure, Threshold("≥ ", limit), Outcome(figure, value => value >= limit));
-
-    internal static CheckResult Below(int number, string name, decimal? figure, decimal limit) =>
-        new(number, name, figure, Threshold("< ", limit), Outcome(figure, value => value < limit));
-
-    internal static CheckOutcome Outcome(decimal? figure, Func<decimal, bool> passes) =>
-        figure is decimal value ? (passes(value) ? CheckOutcome.Pass : CheckOutcome.Fail) : CheckOutcome.NotAvailable;
-
-    internal static string Threshold(string comparison, decimal limit) =>
-        comparison + limit.ToString("0.##", CultureInfo.InvariantCulture);
 }
