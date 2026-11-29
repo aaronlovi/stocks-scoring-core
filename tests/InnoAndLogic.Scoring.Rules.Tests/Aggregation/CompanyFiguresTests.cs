@@ -1,5 +1,6 @@
 using System.Text.Json;
 using InnoAndLogic.Scoring.Rules.Aggregation;
+using InnoAndLogic.Scoring.Rules.Common;
 using InnoAndLogic.Scoring.Rules.Options;
 using Xunit;
 using static InnoAndLogic.Scoring.Rules.Tests.Support.TestInputs;
@@ -31,5 +32,15 @@ public class CompanyFiguresTests {
         Assert.Contains("\"latestBalanceSheetDate\":\"2025-12-31\"", json);
         Assert.NotNull(restored);
         Assert.Equal(json, JsonSerializer.Serialize(restored, CamelCase));
+    }
+
+    [Fact]
+    public void CompanyFigures_SerializesTheGroupByName() {
+        CompanyFigures figures = Aggregator.Aggregate(Bank("2025-12-31", "2024-12-31"), new AggregationRules()).Value!;
+
+        string json = JsonSerializer.Serialize(figures, CamelCase);
+
+        Assert.Contains("\"group\":\"Bank\"", json);
+        Assert.Equal(FinancialGroup.Bank, JsonSerializer.Deserialize<CompanyFigures>(json, CamelCase)!.Group);
     }
 }
