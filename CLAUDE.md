@@ -14,11 +14,10 @@ The requirements, high-level design and low-level design (the spec) live in the 
 
 ## 2. Conventions
 
-- `net8.0` (SDK pinned in `global.json`), `ImplicitUsings` off, `Nullable` on, `TreatWarningsAsErrors`.
-- No LINQ in production code (fine in tests); records, never tuples; the Result pattern for expected failures; `decimal` for every amount.
-- Every enum member and every record field has a one-line doc comment (`~/.claude/rules/csharp.md`).
+The general C# rules are in `~/.claude/rules/csharp.md` (implicit usings off, nullable on, warnings as errors, no LINQ in production code, records not tuples, the Result pattern, `decimal`, doc comments on enum members and record fields, xUnit test-first). This repository adds:
+
+- `net8.0`, with the SDK pinned in `global.json`.
 - `InnoAndLogic.Scoring.Rules` has no package references (its build fails if one is added); only `.Data` references `InnoAndLogic.Persistence`.
-- xUnit with descriptive test names, no FluentAssertions; meaningful names when deconstructing dictionaries.
 - Test cases use synthetic figures only: the repository is public.
 
 ## 3. Workflow
