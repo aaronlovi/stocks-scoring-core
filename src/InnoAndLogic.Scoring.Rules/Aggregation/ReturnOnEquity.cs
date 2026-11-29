@@ -65,22 +65,10 @@ internal static class ReturnOnEquity {
     /// before it, used only when at most <see cref="AggregationRules.OpeningMaxDays"/> before and with equity.
     /// </summary>
     internal static decimal? AverageEquity(DateOnly yearEnd, IReadOnlyList<BalanceSheet> annualSheetsNewestFirst, AggregationRules rules) {
-        decimal? closingEquity = null;
-        decimal? openingEquity = null;
-        foreach (BalanceSheet sheet in annualSheetsNewestFirst) {
-            int daysBefore = yearEnd.DayNumber - sheet.ReportDate.DayNumber;
-            if (daysBefore == 0) {
-                closingEquity = sheet.Equity;
-            } else if (daysBefore >= rules.OpeningMinDays) {
-                if (daysBefore <= rules.OpeningMaxDays)
-                    openingEquity = sheet.Equity;
-                break;
-            }
-        }
-
-        if (closingEquity is not decimal closing)
+        if (AnnualSheets.Closing(yearEnd, annualSheetsNewestFirst)?.Equity is not decimal closing)
             return null;
-        return openingEquity is decimal opening ? (opening + closing) / 2m : closing;
+        decimal? opening = AnnualSheets.Opening(yearEnd, annualSheetsNewestFirst, rules)?.Equity;
+        return opening is decimal openingEquity ? (openingEquity + closing) / 2m : closing;
     }
 
     /// <summary>The ROE over the candidates that have both figures; N/A (null, no sign fail) below <paramref name="minYears"/>.</summary>
