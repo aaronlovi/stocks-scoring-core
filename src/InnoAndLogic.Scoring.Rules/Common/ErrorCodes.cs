@@ -19,4 +19,7 @@ public enum ErrorCodes {
 
     /// <summary>A request to an FX rate source failed.</summary>
     FetchFailed = 5,
+
+    /// <summary>Stored figures aren't readable JSON of the expected shape; the consumer shows the company as rebuilding.</summary>
+    UnreadableFigures = 6,
 }

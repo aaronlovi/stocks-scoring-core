@@ -12,6 +12,7 @@ public class ErrorCodesTests {
     [InlineData(ErrorCodes.InvalidOptions, 3)]
     [InlineData(ErrorCodes.FxUnavailable, 4)]
     [InlineData(ErrorCodes.FetchFailed, 5)]
+    [InlineData(ErrorCodes.UnreadableFigures, 6)]
     public void ErrorCodes_KeepTheirNumbers(ErrorCodes code, int expectedNumber) {
         Assert.Equal(expectedNumber, (int)code);
     }

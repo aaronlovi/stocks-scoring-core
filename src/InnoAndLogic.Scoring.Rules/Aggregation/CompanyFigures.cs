@@ -5,8 +5,8 @@ using InnoAndLogic.Scoring.Rules.Common;
 namespace InnoAndLogic.Scoring.Rules.Aggregation;
 
 /// <summary>
-/// Stage 1's output (LLD 6.8): every figure stage 2 reads, in the reporting currency. Consumers store it as camelCase
-/// JSON; <see cref="Version"/> gates stage 2.
+/// Stage 1's output (LLD 6.8): every figure stage 2 reads, in the reporting currency. Consumers store it as JSON through
+/// <see cref="CompanyFiguresJson"/>; <see cref="Version"/> gates stage 2.
 /// </summary>
 public sealed record CompanyFigures {
     /// <summary>The figures version this package writes and reads.</summary>
