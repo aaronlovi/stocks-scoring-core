@@ -22,6 +22,7 @@ public sealed record AggregationRules {
     /// <summary>W-10: the minimum number of years for the financial (V5) averages and ROE.</summary>
     public int MinFinancialYears { get; init; } = 3;
 
+    /// <summary>Every setting &gt; 0 and the opening window non-empty; else <see cref="ErrorCodes.InvalidOptions"/> naming the setting.</summary>
     public Result Validate() {
         if (WindowYears <= 0)
             return MustBePositive(nameof(WindowYears), WindowYears);

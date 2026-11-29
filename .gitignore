@@ -2,6 +2,7 @@
 bin/
 obj/
 out/
+pack-check/
 TestResults/
 *.nupkg
 *.snupkg

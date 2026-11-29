@@ -24,8 +24,10 @@ public sealed class BankOfCanadaFetcher : IFxRateFetcher {
         _httpClient = httpClient;
     }
 
+    /// <inheritdoc />
     public string Source => FxSources.BankOfCanada;
 
+    /// <inheritdoc />
     public async Task<Result<IReadOnlyList<FxRateRow>>> Fetch(IReadOnlyList<string> currencies, DateOnly start, DateOnly end, CancellationToken ct) {
         Result valid = FxFetching.ValidateRequest(currencies, start, end);
         if (valid.IsFailure)

@@ -18,11 +18,13 @@ public sealed class FxRateStore : IFxRateStore {
 
     private readonly NpgsqlDataSource _dataSource;
 
+    /// <param name="dataSource">Where each upsert opens its connection.</param>
     public FxRateStore(NpgsqlDataSource dataSource) {
         ArgumentNullException.ThrowIfNull(dataSource);
         _dataSource = dataSource;
     }
 
+    /// <inheritdoc />
     public async Task<Result<int>> Upsert(IReadOnlyList<FxRateRow> rows, CancellationToken ct) {
         ArgumentNullException.ThrowIfNull(rows);
         foreach (FxRateRow row in rows) {

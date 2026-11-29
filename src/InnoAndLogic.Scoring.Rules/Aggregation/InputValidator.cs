@@ -11,6 +11,7 @@ namespace InnoAndLogic.Scoring.Rules.Aggregation;
 /// signs and the override flag do. The first failure found is returned.
 /// </summary>
 public static class InputValidator {
+    /// <summary>The checks of LLD 4.6 on a company's input; the first failure is <see cref="ErrorCodes.InvalidInput"/>, naming the company.</summary>
     public static Result Validate(CompanyInput input) {
         ArgumentNullException.ThrowIfNull(input);
 

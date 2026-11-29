@@ -26,6 +26,7 @@ public sealed record RoeResult(
     decimal SumNumerator,
     decimal SumAverageEquity,
     IReadOnlyList<RoeYear> Years) {
+    /// <summary>No entering years: no value, no sign fail.</summary>
     public static readonly RoeResult Empty = new(null, false, 0, 0m, 0m, Array.Empty<RoeYear>());
 }
 

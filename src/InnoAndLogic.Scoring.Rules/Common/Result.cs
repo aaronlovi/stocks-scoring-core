@@ -9,11 +9,16 @@ namespace InnoAndLogic.Scoring.Rules.Common;
 /// <param name="ErrorCode">The failure code, or <see cref="ErrorCodes.None"/> on success.</param>
 /// <param name="ErrorMessage">What went wrong, for logs; empty on success.</param>
 public record Result(ErrorCodes ErrorCode, string ErrorMessage) {
+    /// <summary>The one success value.</summary>
     public static readonly Result Success = new(ErrorCodes.None, "");
 
+    /// <summary>True when there is no error.</summary>
     public bool IsSuccess => ErrorCode == ErrorCodes.None;
+
+    /// <summary>True when there is an error.</summary>
     public bool IsFailure => !IsSuccess;
 
+    /// <summary>A failure with <paramref name="code"/>, which must not be <see cref="ErrorCodes.None"/>, and a message for logs.</summary>
     public static Result Failure(ErrorCodes code, string message) => new(ResultGuard.RequireFailureCode(code), message);
 }
 
@@ -22,10 +27,16 @@ public record Result(ErrorCodes ErrorCode, string ErrorMessage) {
 /// <param name="ErrorMessage">What went wrong, for logs; empty on success.</param>
 /// <param name="Value">The result on success; the default value on failure.</param>
 public record Result<T>(ErrorCodes ErrorCode, string ErrorMessage, T? Value) {
+    /// <summary>True when there is no error.</summary>
     public bool IsSuccess => ErrorCode == ErrorCodes.None;
+
+    /// <summary>True when there is an error.</summary>
     public bool IsFailure => !IsSuccess;
 
+    /// <summary>A success carrying <paramref name="value"/>, which may be null.</summary>
     public static Result<T> Success(T value) => new(ErrorCodes.None, "", value);
+
+    /// <summary>A failure with <paramref name="code"/>, which must not be <see cref="ErrorCodes.None"/>, and a message; no value.</summary>
     public static Result<T> Failure(ErrorCodes code, string message) => new(ResultGuard.RequireFailureCode(code), message, default);
 }
 

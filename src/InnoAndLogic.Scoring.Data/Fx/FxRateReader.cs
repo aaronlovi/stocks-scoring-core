@@ -39,6 +39,7 @@ public sealed class FxRateReader : IFxRateReader {
         _maxLagDays = ValidLag(maxLagDays);
     }
 
+    /// <inheritdoc />
     public async Task<Result<FxConversion?>> GetScoringRate(string from, string to, DateOnly scoringDate, CancellationToken ct) {
         Result<IFxRateSnapshot> snapshot = await LoadForScoringDate(new List<string> { from, to }, scoringDate, ct);
         if (snapshot.IsFailure)
@@ -46,6 +47,7 @@ public sealed class FxRateReader : IFxRateReader {
         return Result<FxConversion?>.Success(snapshot.Value!.Get(from, to));
     }
 
+    /// <inheritdoc />
     public async Task<Result<IFxRateSnapshot>> LoadForScoringDate(IReadOnlyList<string> currencies, DateOnly scoringDate, CancellationToken ct) {
         ArgumentNullException.ThrowIfNull(currencies);
         foreach (string currency in currencies) {

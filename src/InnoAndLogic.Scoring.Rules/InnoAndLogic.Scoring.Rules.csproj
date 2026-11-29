@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <Description>The shared value-scoring rules: the input contract, stage 1 (Aggregate) and stage 2 (Evaluate) for the ordinary and financial scorecards. No dependencies.</Description>
+  </PropertyGroup>
+
   <!-- LLD 2: the rules package has no package references. This fails the build if one is added,
        even an unused one that would never show up in the compiled assembly's references. -->
   <Target Name="ForbidPackageReferences" BeforeTargets="CollectPackageReferences;Build" Condition="'@(PackageReference)' != ''">

@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <Description>The shared scoring test cases (synthetic, embedded JSON), their loader and the runner consumers use in a smoke test.</Description>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\InnoAndLogic.Scoring.Rules\InnoAndLogic.Scoring.Rules.csproj" />
   </ItemGroup>

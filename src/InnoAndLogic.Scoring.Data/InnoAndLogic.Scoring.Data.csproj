@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <Description>The shared FX rate schema (scoring_shared.fx_rates), its reader for month-end scoring rates, and the Bank of Canada and Frankfurter fetchers. Rates from the Bank of Canada.</Description>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="InnoAndLogic.Persistence" />
   </ItemGroup>

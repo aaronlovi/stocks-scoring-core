@@ -39,6 +39,9 @@ public sealed class FxRateRefresher {
     private readonly IFxRateFetcher _fallback;
     private readonly IFxRateStore _store;
 
+    /// <param name="primary">Tried first for each currency: the Bank of Canada.</param>
+    /// <param name="fallback">Asked once for the currencies the primary failed for: Frankfurter.</param>
+    /// <param name="store">Where the fetched rows go, unless it's a dry run.</param>
     public FxRateRefresher(IFxRateFetcher primary, IFxRateFetcher fallback, IFxRateStore store) {
         ArgumentNullException.ThrowIfNull(primary);
         ArgumentNullException.ThrowIfNull(fallback);
@@ -48,6 +51,7 @@ public sealed class FxRateRefresher {
         _store = store;
     }
 
+    /// <summary>Fetches <paramref name="currencies"/> (each ≠ CAD) from <paramref name="start"/> to <paramref name="end"/> and stores the rows unless <paramref name="dryRun"/>.</summary>
     public async Task<Result<FxRefreshReport>> Refresh(IReadOnlyList<string> currencies, DateOnly start, DateOnly end, bool dryRun, CancellationToken ct) {
         Result valid = FxFetching.ValidateRequest(currencies, start, end);
         if (valid.IsFailure)

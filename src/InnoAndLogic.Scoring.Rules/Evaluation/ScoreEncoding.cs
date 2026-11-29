@@ -21,6 +21,7 @@ public static class ScoreEncoding {
     /// <summary>The number of checks in EDGAR's strings from before version 1.</summary>
     public const int LegacyCheckCount = 15;
 
+    /// <summary>The 17-letter string of <paramref name="score"/>'s scorecard and checks.</summary>
     public static string Encode(ScoreResult score) {
         ArgumentNullException.ThrowIfNull(score);
         List<CheckOutcome> outcomes = new(score.Checks.Count);
@@ -29,6 +30,7 @@ public static class ScoreEncoding {
         return Encode(score.Scorecard, outcomes);
     }
 
+    /// <summary>The 17-letter string of a scorecard and its 16 outcomes; throws for any other count.</summary>
     public static string Encode(Scorecard scorecard, IReadOnlyList<CheckOutcome> outcomes) {
         if (outcomes.Count != CheckCount)
             throw new ArgumentException($"A score has {CheckCount} checks, not {outcomes.Count}.", nameof(outcomes));
@@ -39,6 +41,7 @@ public static class ScoreEncoding {
         return new string(letters);
     }
 
+    /// <summary>A 17-letter string, or EDGAR's legacy 15 letters as ordinary; anything else is <see cref="ErrorCodes.InvalidInput"/>.</summary>
     public static Result<DecodedScore> Decode(string? encoded) {
         if (encoded is null)
             return Invalid("null");

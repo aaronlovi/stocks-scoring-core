@@ -17,6 +17,7 @@ public sealed class FxRateSnapshot : IFxRateSnapshot {
         _toCadByCurrency = toCadByCurrency;
     }
 
+    /// <inheritdoc />
     public DateOnly Target { get; }
 
     /// <summary>
@@ -43,6 +44,7 @@ public sealed class FxRateSnapshot : IFxRateSnapshot {
         return new FxRateSnapshot(target, bankOfCanada);
     }
 
+    /// <inheritdoc />
     public FxConversion? Get(string from, string to) {
         if (!CurrencyCode.IsValid(from))
             throw new ArgumentException($"'{from}' is not a currency code.", nameof(from));

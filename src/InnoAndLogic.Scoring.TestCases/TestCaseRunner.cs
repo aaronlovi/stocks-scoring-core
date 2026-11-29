@@ -12,6 +12,7 @@ namespace InnoAndLogic.Scoring.TestCases;
 /// the core's own suite use this one comparison.
 /// </summary>
 public static class TestCaseRunner {
+    /// <summary>Runs <paramref name="testCase"/> through both stages and lists every expected field that didn't match.</summary>
     public static TestCaseOutcome Run(ScoringTestCase testCase) {
         List<string> mismatches = new();
 

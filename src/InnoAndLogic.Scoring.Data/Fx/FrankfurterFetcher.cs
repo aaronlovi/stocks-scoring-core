@@ -25,8 +25,10 @@ public sealed class FrankfurterFetcher : IFxRateFetcher {
         _httpClient = httpClient;
     }
 
+    /// <inheritdoc />
     public string Source => FxSources.Frankfurter;
 
+    /// <inheritdoc />
     public async Task<Result<IReadOnlyList<FxRateRow>>> Fetch(IReadOnlyList<string> currencies, DateOnly start, DateOnly end, CancellationToken ct) {
         Result valid = FxFetching.ValidateRequest(currencies, start, end);
         if (valid.IsFailure)

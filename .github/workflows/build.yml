@@ -3,6 +3,7 @@ name: build
 on:
   push:
     branches: [master]
+    tags: ['v*.*.*']
   pull_request:
 
 permissions:
@@ -26,3 +27,39 @@ jobs:
 
       - name: Test
         run: dotnet test -c Release --no-build
+
+      - name: Pack check
+        run: dotnet pack -c Release --no-build -o pack-check
+
+  release:
+    # A tag vX.Y.Z packs that version and publishes the packages as the release's assets (LLD 12).
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Version from the tag
+        id: version
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "tag $tag is not vX.Y.Z" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Pack
+        run: dotnet pack -c Release -p:Version=${{ steps.version.outputs.version }} -o out
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" out/*.nupkg out/*.snupkg --notes-from-tag

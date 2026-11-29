@@ -29,6 +29,7 @@ public sealed record EvaluationRules {
     /// <summary>F-7: the lower earnings yield, in percent, for the financial scorecards.</summary>
     public decimal FinancialLowerEarningsYieldPct { get; init; } = 8m;
 
+    /// <summary>Every setting in its range; else <see cref="ErrorCodes.InvalidOptions"/> naming the setting.</summary>
     public Result Validate() {
         if (BookValueFloorUsd < 0m)
             return Invalid($"{nameof(BookValueFloorUsd)} ({BookValueFloorUsd}) must be at least 0");
