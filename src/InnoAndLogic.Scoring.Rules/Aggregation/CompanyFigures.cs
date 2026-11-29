@@ -87,13 +87,13 @@ public sealed record CompanyFigures {
     /// <summary>Current retained earnings plus the add-backs after the oldest window year (check 11); null without current retained earnings.</summary>
     public decimal? AdjustedRetainedEarnings { get; init; }
 
-    /// <summary>Retained earnings at the oldest window year's end (check 13); null without that figure.</summary>
+    /// <summary>Retained earnings at the oldest window year's end (check 13), from its annual sheet or, without one, estimated back from the nearest later sheet (LLD 6.6); null without that figure.</summary>
     public decimal? OldestRetainedEarnings { get; init; }
 
     /// <summary>True when the latest sheet's retained earnings are the adapter's estimate.</summary>
     public bool CurrentRetainedEarningsEstimated { get; init; }
 
-    /// <summary>True when <see cref="OldestRetainedEarnings"/> is the adapter's estimate.</summary>
+    /// <summary>True when <see cref="OldestRetainedEarnings"/> is an estimate: the adapter's, or the core's back-estimate.</summary>
     public bool OldestRetainedEarningsEstimated { get; init; }
 
     /// <summary>The financial scorecard's figures; null for an ordinary company.</summary>

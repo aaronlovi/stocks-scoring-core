@@ -1,6 +1,6 @@
 {
   "id": "C033-roe-one-entering-year",
-  "description": "Only the newest year has a closing sheet: one entering year for each ROE, below the minimum of 2, so checks 14, 15 and 16 are N/A; without the oldest year's sheet, check 13 is N/A too (W-3, W-1).",
+  "description": "Only the newest year has a closing sheet: one entering year for each ROE, below the minimum of 2, so checks 14, 15 and 16 are N/A; without the oldest year's sheet, the oldest RE is estimated back from the 2025 sheet, 600M less 4 years of (NI - dividends) = 80M, so check 13 is judged and passes (W-3; W-1 as amended 2026-11-29).",
   "rules": {
     "aggregation": {},
     "evaluation": {}
@@ -164,12 +164,13 @@
         "value": null,
         "enteringYears": 1
       },
-      "oldestRetainedEarnings": null
+      "oldestRetainedEarnings": 80000000,
+      "oldestRetainedEarningsEstimated": true
     },
     "result": {
       "scorecard": "Ordinary",
-      "checks": "PPPPPPPPPPPPNNNN",
-      "score": 12,
+      "checks": "PPPPPPPPPPPPPNNN",
+      "score": 13,
       "maxPrice": 18.75
     }
   }

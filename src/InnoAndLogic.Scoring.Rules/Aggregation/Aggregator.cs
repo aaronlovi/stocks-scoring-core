@@ -29,7 +29,7 @@ public static class Aggregator {
         WindowAverages averages = WindowAverages.Compute(windowYears);
         LatestYearFigures latest = LatestYear.Compute(input.Years, windowYears, input.NewestReportDate, rules.LatestYearMaxAgeDays);
         RoeResults roe = ReturnOnEquity.ForWindow(windowYears, input.AnnualBalanceSheets, rules);
-        RetainedEarningsFigures retainedEarnings = RetainedEarnings.Compute(window, input.AnnualBalanceSheets, input.LatestBalanceSheet);
+        RetainedEarningsFigures retainedEarnings = RetainedEarnings.Compute(window, input.Years, input.AnnualBalanceSheets, input.LatestBalanceSheet);
         BalanceSheet latestSheet = input.LatestBalanceSheet;
 
         List<YearFigures> years = new(windowYears.Count);
