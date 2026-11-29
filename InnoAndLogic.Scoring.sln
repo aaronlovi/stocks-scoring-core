@@ -1,0 +1,57 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{55A17C28-1A38-43CC-866E-FBEDD3A71BDB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InnoAndLogic.Scoring.Data", "src\InnoAndLogic.Scoring.Data\InnoAndLogic.Scoring.Data.csproj", "{10CE7B65-3E96-4A12-88B7-400D90F32E68}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InnoAndLogic.Scoring.Rules", "src\InnoAndLogic.Scoring.Rules\InnoAndLogic.Scoring.Rules.csproj", "{8A1A8E48-CD8D-428D-96CC-98F61561F61A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InnoAndLogic.Scoring.TestCases", "src\InnoAndLogic.Scoring.TestCases\InnoAndLogic.Scoring.TestCases.csproj", "{2EB78BE8-C81A-43EB-AB67-A39215A913D5}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{1993D341-7F80-458B-9979-42994D41D36E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InnoAndLogic.Scoring.Data.Tests", "tests\InnoAndLogic.Scoring.Data.Tests\InnoAndLogic.Scoring.Data.Tests.csproj", "{4D14725C-1980-4A8A-8B0C-D45CF9D0CFE3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InnoAndLogic.Scoring.Rules.Tests", "tests\InnoAndLogic.Scoring.Rules.Tests\InnoAndLogic.Scoring.Rules.Tests.csproj", "{973E6EC7-89FC-42EC-8DF2-F251FE609FFA}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{10CE7B65-3E96-4A12-88B7-400D90F32E68}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{10CE7B65-3E96-4A12-88B7-400D90F32E68}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{10CE7B65-3E96-4A12-88B7-400D90F32E68}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{10CE7B65-3E96-4A12-88B7-400D90F32E68}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8A1A8E48-CD8D-428D-96CC-98F61561F61A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8A1A8E48-CD8D-428D-96CC-98F61561F61A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8A1A8E48-CD8D-428D-96CC-98F61561F61A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8A1A8E48-CD8D-428D-96CC-98F61561F61A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2EB78BE8-C81A-43EB-AB67-A39215A913D5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2EB78BE8-C81A-43EB-AB67-A39215A913D5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2EB78BE8-C81A-43EB-AB67-A39215A913D5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2EB78BE8-C81A-43EB-AB67-A39215A913D5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4D14725C-1980-4A8A-8B0C-D45CF9D0CFE3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4D14725C-1980-4A8A-8B0C-D45CF9D0CFE3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4D14725C-1980-4A8A-8B0C-D45CF9D0CFE3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4D14725C-1980-4A8A-8B0C-D45CF9D0CFE3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{973E6EC7-89FC-42EC-8DF2-F251FE609FFA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{973E6EC7-89FC-42EC-8DF2-F251FE609FFA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{973E6EC7-89FC-42EC-8DF2-F251FE609FFA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{973E6EC7-89FC-42EC-8DF2-F251FE609FFA}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{10CE7B65-3E96-4A12-88B7-400D90F32E68} = {55A17C28-1A38-43CC-866E-FBEDD3A71BDB}
+		{8A1A8E48-CD8D-428D-96CC-98F61561F61A} = {55A17C28-1A38-43CC-866E-FBEDD3A71BDB}
+		{2EB78BE8-C81A-43EB-AB67-A39215A913D5} = {55A17C28-1A38-43CC-866E-FBEDD3A71BDB}
+		{4D14725C-1980-4A8A-8B0C-D45CF9D0CFE3} = {1993D341-7F80-458B-9979-42994D41D36E}
+		{973E6EC7-89FC-42EC-8DF2-F251FE609FFA} = {1993D341-7F80-458B-9979-42994D41D36E}
+	EndGlobalSection
+EndGlobal

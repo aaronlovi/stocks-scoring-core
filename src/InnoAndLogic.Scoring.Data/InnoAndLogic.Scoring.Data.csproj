@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="InnoAndLogic.Persistence" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\InnoAndLogic.Scoring.Rules\InnoAndLogic.Scoring.Rules.csproj" />
+  </ItemGroup>
+
+</Project>
