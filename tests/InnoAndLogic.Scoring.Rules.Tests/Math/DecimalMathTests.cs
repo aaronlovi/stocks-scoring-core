@@ -39,4 +39,19 @@ public class DecimalMathTests {
     public void Median_WithNoValues_Throws() {
         Assert.Throws<ArgumentException>(() => DecimalMath.Median(new List<decimal>()));
     }
+
+    [Fact]
+    public void MeanOrNull_DividesTheSumByTheCount() {
+        Assert.Equal(2.5m, DecimalMath.MeanOrNull(10m, 4));
+    }
+
+    [Fact]
+    public void MeanOrNull_WithAZeroCount_IsNull() {
+        Assert.Null(DecimalMath.MeanOrNull(0m, 0));
+    }
+
+    [Fact]
+    public void MeanOrNull_WithANegativeCount_Throws() {
+        Assert.Throws<ArgumentOutOfRangeException>(() => DecimalMath.MeanOrNull(1m, -1));
+    }
 }

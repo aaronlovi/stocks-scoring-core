@@ -27,4 +27,11 @@ public static class DecimalMath {
         int middle = sorted.Length / 2;
         return sorted.Length % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2m;
     }
+
+    /// <summary><paramref name="sum"/> ÷ <paramref name="count"/>, unrounded; null when the count is 0 (no values to average).</summary>
+    public static decimal? MeanOrNull(decimal sum, int count) {
+        if (count < 0)
+            throw new ArgumentOutOfRangeException(nameof(count), count, "A count can't be negative.");
+        return count == 0 ? null : sum / count;
+    }
 }
