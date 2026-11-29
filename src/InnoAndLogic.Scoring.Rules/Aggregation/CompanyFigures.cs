@@ -96,6 +96,9 @@ public sealed record CompanyFigures {
     /// <summary>True when <see cref="OldestRetainedEarnings"/> is the adapter's estimate.</summary>
     public bool OldestRetainedEarningsEstimated { get; init; }
 
+    /// <summary>The financial scorecard's figures; null for an ordinary company.</summary>
+    public FinancialFigures? Financial { get; init; }
+
     /// <summary>Each window year's figures, newest first, for display and the moat score.</summary>
     public IReadOnlyList<YearFigures> Years { get; init; } = Array.Empty<YearFigures>();
 }

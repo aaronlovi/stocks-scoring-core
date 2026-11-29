@@ -43,4 +43,16 @@ public class CompanyFiguresTests {
         Assert.Contains("\"group\":\"Bank\"", json);
         Assert.Equal(FinancialGroup.Bank, JsonSerializer.Deserialize<CompanyFigures>(json, CamelCase)!.Group);
     }
+
+    [Fact]
+    public void CompanyFigures_WithFinancialFigures_RoundTripsThroughCamelCaseJson() {
+        CompanyFigures figures = Aggregator.Aggregate(Bank("2025-12-31", "2024-12-31", "2023-12-31", "2022-12-31"), new AggregationRules()).Value!;
+
+        string json = JsonSerializer.Serialize(figures, CamelCase);
+        CompanyFigures? restored = JsonSerializer.Deserialize<CompanyFigures>(json, CamelCase);
+
+        Assert.Contains("\"financial\":{", json);
+        Assert.Contains("\"roeEconomic\":", json);
+        Assert.Equal(json, JsonSerializer.Serialize(restored, CamelCase));
+    }
 }

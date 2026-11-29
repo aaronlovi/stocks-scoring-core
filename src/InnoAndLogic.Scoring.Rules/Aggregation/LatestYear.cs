@@ -9,11 +9,13 @@ namespace InnoAndLogic.Scoring.Rules.Aggregation;
 /// <param name="LatestNetCashFlow">The newest year's net cash flow; null on the same terms.</param>
 /// <param name="LatestDividendsPaid">The newest year's dividends, for display, valid or not; null = no years.</param>
 /// <param name="NewestYearEnd">The newest passed year's end; null = no years.</param>
+/// <param name="NewestYearCounts">True when the newest passed year is a window year and the newest report isn't too old (banks' and lenders' latest NI, Q-24).</param>
 internal sealed record LatestYearFigures(
     decimal? LatestOwnerEarnings,
     decimal? LatestNetCashFlow,
     decimal? LatestDividendsPaid,
-    DateOnly? NewestYearEnd);
+    DateOnly? NewestYearEnd,
+    bool NewestYearCounts);
 
 internal static class LatestYear {
     /// <summary>
@@ -24,17 +26,19 @@ internal static class LatestYear {
     internal static LatestYearFigures Compute(
         IReadOnlyList<AnnualYear> years, IReadOnlyList<WindowYear> windowYears, DateOnly? newestReportDate, int maxAgeDays) {
         if (years.Count == 0)
-            return new LatestYearFigures(null, null, null, null);
+            return new LatestYearFigures(null, null, null, null, false);
 
         AnnualYear newest = years[0];
         bool tooOld = newestReportDate is DateOnly reportDate && reportDate.DayNumber - newest.YearEnd.DayNumber > maxAgeDays;
         bool newestInWindow = windowYears.Count > 0 && windowYears[0].Input.YearEnd == newest.YearEnd;
-        YearFigures? newestFigures = !tooOld && newestInWindow ? windowYears[0].Figures : null;
+        bool newestYearCounts = !tooOld && newestInWindow;
+        YearFigures? newestFigures = newestYearCounts ? windowYears[0].Figures : null;
 
         return new LatestYearFigures(
             LatestOwnerEarnings: newestFigures?.OwnerEarnings,
             LatestNetCashFlow: newestFigures?.NetCashFlow,
             LatestDividendsPaid: newest.DividendsPaid,
-            NewestYearEnd: newest.YearEnd);
+            NewestYearEnd: newest.YearEnd,
+            NewestYearCounts: newestYearCounts);
     }
 }

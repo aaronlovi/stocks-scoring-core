@@ -64,6 +64,7 @@ public static class Aggregator {
             OldestRetainedEarnings = retainedEarnings.Oldest,
             CurrentRetainedEarningsEstimated = retainedEarnings.CurrentEstimated,
             OldestRetainedEarningsEstimated = retainedEarnings.OldestEstimated,
+            Financial = input.Group == FinancialGroup.None ? null : FinancialAggregates.Compute(input, window, latest, rules),
             Years = years,
         };
         return Result<CompanyFigures>.Success(figures);
