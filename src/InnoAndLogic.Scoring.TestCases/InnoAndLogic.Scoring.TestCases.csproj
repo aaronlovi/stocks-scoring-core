@@ -4,4 +4,12 @@
     <ProjectReference Include="..\InnoAndLogic.Scoring.Rules\InnoAndLogic.Scoring.Rules.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Cases\*.json" LogicalName="Cases.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="InnoAndLogic.Scoring.Rules.Tests" />
+  </ItemGroup>
+
 </Project>
