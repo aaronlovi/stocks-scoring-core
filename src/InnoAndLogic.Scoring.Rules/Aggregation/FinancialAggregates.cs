@@ -116,7 +116,7 @@ internal static class FinancialAggregates {
     }
 
     /// <summary>The AOCI change to leave out of economic earnings; 0 when not excluded or missing on either sheet.</summary>
-    private static decimal AociChange(bool excludeAoci, BalanceSheet opening, BalanceSheet closing) =>
+    internal static decimal AociChange(bool excludeAoci, BalanceSheet opening, BalanceSheet closing) =>
         excludeAoci && opening.Aoci is decimal openingAoci && closing.Aoci is decimal closingAoci ? closingAoci - openingAoci : 0m;
 
     private static decimal? AverageOf(IReadOnlyList<FinancialYearFigures> years, int minYears, Func<FinancialYearFigures, decimal?> figure) {
