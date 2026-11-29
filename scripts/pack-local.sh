@@ -25,3 +25,4 @@ dotnet pack "$repo_root/InnoAndLogic.Scoring.sln" -c Release -o "$folder" --vers
 echo "Packed into $folder:"
 ls -1 "$folder" | grep -E "^InnoAndLogic\.Scoring\..*-dev\.$build_number\.s?nupkg$"
 echo "Next: in the consumer, set the InnoAndLogic.Scoring.* versions to the -dev.$build_number version and run dotnet restore."
+echo "Note: NuGet caches a restored version, so a repack after a change needs a new N (or run: dotnet nuget locals global-packages --clear)."
