@@ -6,4 +6,8 @@
     <Error Text="InnoAndLogic.Scoring.Rules must have no package references (LLD 2). Found: @(PackageReference)" />
   </Target>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="InnoAndLogic.Scoring.Rules.Tests" />
+  </ItemGroup>
+
 </Project>
