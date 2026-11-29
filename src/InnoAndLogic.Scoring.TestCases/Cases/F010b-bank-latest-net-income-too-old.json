@@ -1,0 +1,280 @@
+{
+  "id": "F010b-bank-latest-net-income-too-old",
+  "description": "The same 60M, but the newest report is 461 days after the year end: the latest NI doesn't count (W-5), lower earnings are 132M and F-7 passes at 13.2%; max price 12.5 x 132M / 100M = 16.5.",
+  "rules": {
+    "aggregation": {},
+    "evaluation": {}
+  },
+  "input": {
+    "companyKey": "TF010b",
+    "reportingCurrency": "USD",
+    "group": "Bank",
+    "excludeAociFromEconomicEarnings": false,
+    "years": [
+      {
+        "yearEnd": "2025-12-31",
+        "validForNetCashFlow": true,
+        "validForOwnerEarnings": true,
+        "netIncome": 180000000,
+        "reportedOperatingCashFlow": 250000000,
+        "depreciationAndAmortization": 60000000,
+        "depletion": 0,
+        "deferredTax": 5000000,
+        "otherNonCash": 0,
+        "workingCapitalChange": 5000000,
+        "capexPurchases": 50000000,
+        "capexIsNetOfSales": false,
+        "ppeSales": 0,
+        "changeInCash": 100000000,
+        "netDebtIssuance": 0,
+        "netCommonIssuance": 0,
+        "netPreferredIssuance": 0,
+        "dividendsPaid": 50000000
+      },
+      {
+        "yearEnd": "2024-12-31",
+        "validForNetCashFlow": true,
+        "validForOwnerEarnings": true,
+        "netIncome": 180000000,
+        "reportedOperatingCashFlow": 250000000,
+        "depreciationAndAmortization": 60000000,
+        "depletion": 0,
+        "deferredTax": 5000000,
+        "otherNonCash": 0,
+        "workingCapitalChange": 5000000,
+        "capexPurchases": 50000000,
+        "capexIsNetOfSales": false,
+        "ppeSales": 0,
+        "changeInCash": 100000000,
+        "netDebtIssuance": 0,
+        "netCommonIssuance": 0,
+        "netPreferredIssuance": 0,
+        "dividendsPaid": 50000000
+      },
+      {
+        "yearEnd": "2023-12-31",
+        "validForNetCashFlow": true,
+        "validForOwnerEarnings": true,
+        "netIncome": 180000000,
+        "reportedOperatingCashFlow": 250000000,
+        "depreciationAndAmortization": 60000000,
+        "depletion": 0,
+        "deferredTax": 5000000,
+        "otherNonCash": 0,
+        "workingCapitalChange": 5000000,
+        "capexPurchases": 50000000,
+        "capexIsNetOfSales": false,
+        "ppeSales": 0,
+        "changeInCash": 100000000,
+        "netDebtIssuance": 0,
+        "netCommonIssuance": 0,
+        "netPreferredIssuance": 0,
+        "dividendsPaid": 50000000
+      },
+      {
+        "yearEnd": "2022-12-31",
+        "validForNetCashFlow": true,
+        "validForOwnerEarnings": true,
+        "netIncome": 180000000,
+        "reportedOperatingCashFlow": 250000000,
+        "depreciationAndAmortization": 60000000,
+        "depletion": 0,
+        "deferredTax": 5000000,
+        "otherNonCash": 0,
+        "workingCapitalChange": 5000000,
+        "capexPurchases": 50000000,
+        "capexIsNetOfSales": false,
+        "ppeSales": 0,
+        "changeInCash": 100000000,
+        "netDebtIssuance": 0,
+        "netCommonIssuance": 0,
+        "netPreferredIssuance": 0,
+        "dividendsPaid": 50000000
+      },
+      {
+        "yearEnd": "2021-12-31",
+        "validForNetCashFlow": true,
+        "validForOwnerEarnings": true,
+        "netIncome": 180000000,
+        "reportedOperatingCashFlow": 250000000,
+        "depreciationAndAmortization": 60000000,
+        "depletion": 0,
+        "deferredTax": 5000000,
+        "otherNonCash": 0,
+        "workingCapitalChange": 5000000,
+        "capexPurchases": 50000000,
+        "capexIsNetOfSales": false,
+        "ppeSales": 0,
+        "changeInCash": 100000000,
+        "netDebtIssuance": 0,
+        "netCommonIssuance": 0,
+        "netPreferredIssuance": 0,
+        "dividendsPaid": 50000000
+      }
+    ],
+    "annualBalanceSheets": [
+      {
+        "reportDate": "2025-12-31",
+        "equity": 1000000000,
+        "goodwill": 0,
+        "intangibles": 0,
+        "longTermDebt": 200000000,
+        "currentDebt": 50000000,
+        "retainedEarnings": 600000000,
+        "retainedEarningsEstimated": false,
+        "preferredValue": null,
+        "aoci": null
+      },
+      {
+        "reportDate": "2024-12-31",
+        "equity": 900000000,
+        "goodwill": 0,
+        "intangibles": 0,
+        "longTermDebt": 200000000,
+        "currentDebt": 50000000,
+        "retainedEarnings": 550000000,
+        "retainedEarningsEstimated": false,
+        "preferredValue": null,
+        "aoci": null
+      },
+      {
+        "reportDate": "2023-12-31",
+        "equity": 800000000,
+        "goodwill": 0,
+        "intangibles": 0,
+        "longTermDebt": 200000000,
+        "currentDebt": 50000000,
+        "retainedEarnings": 500000000,
+        "retainedEarningsEstimated": false,
+        "preferredValue": null,
+        "aoci": null
+      },
+      {
+        "reportDate": "2022-12-31",
+        "equity": 700000000,
+        "goodwill": 0,
+        "intangibles": 0,
+        "longTermDebt": 200000000,
+        "currentDebt": 50000000,
+        "retainedEarnings": 450000000,
+        "retainedEarningsEstimated": false,
+        "preferredValue": null,
+        "aoci": null
+      },
+      {
+        "reportDate": "2021-12-31",
+        "equity": 600000000,
+        "goodwill": 0,
+        "intangibles": 0,
+        "longTermDebt": 200000000,
+        "currentDebt": 50000000,
+        "retainedEarnings": 400000000,
+        "retainedEarningsEstimated": false,
+        "preferredValue": null,
+        "aoci": null
+      },
+      {
+        "reportDate": "2020-12-31",
+        "equity": 500000000,
+        "goodwill": 0,
+        "intangibles": 0,
+        "longTermDebt": 200000000,
+        "currentDebt": 50000000,
+        "retainedEarnings": 350000000,
+        "retainedEarningsEstimated": false,
+        "preferredValue": null,
+        "aoci": null
+      }
+    ],
+    "latestBalanceSheet": {
+      "reportDate": "2025-12-31",
+      "equity": 1000000000,
+      "goodwill": 0,
+      "intangibles": 0,
+      "longTermDebt": 200000000,
+      "currentDebt": 50000000,
+      "retainedEarnings": 600000000,
+      "retainedEarningsEstimated": false,
+      "preferredValue": null,
+      "aoci": null
+    },
+    "newestReportDate": "2027-04-06",
+    "financialYears": [
+      {
+        "yearEnd": "2025-12-31",
+        "netIncomeToCommon": 60000000,
+        "commonDividends": 50000000,
+        "saleGains": 0,
+        "economicEarningsUsable": true,
+        "hasEconomicEarningsOverride": false,
+        "economicEarningsOverride": null
+      },
+      {
+        "yearEnd": "2024-12-31",
+        "netIncomeToCommon": 150000000,
+        "commonDividends": 50000000,
+        "saleGains": 0,
+        "economicEarningsUsable": true,
+        "hasEconomicEarningsOverride": false,
+        "economicEarningsOverride": null
+      },
+      {
+        "yearEnd": "2023-12-31",
+        "netIncomeToCommon": 150000000,
+        "commonDividends": 50000000,
+        "saleGains": 0,
+        "economicEarningsUsable": true,
+        "hasEconomicEarningsOverride": false,
+        "economicEarningsOverride": null
+      },
+      {
+        "yearEnd": "2022-12-31",
+        "netIncomeToCommon": 150000000,
+        "commonDividends": 50000000,
+        "saleGains": 0,
+        "economicEarningsUsable": true,
+        "hasEconomicEarningsOverride": false,
+        "economicEarningsOverride": null
+      },
+      {
+        "yearEnd": "2021-12-31",
+        "netIncomeToCommon": 150000000,
+        "commonDividends": 50000000,
+        "saleGains": 0,
+        "economicEarningsUsable": true,
+        "hasEconomicEarningsOverride": false,
+        "economicEarningsOverride": null
+      }
+    ],
+    "latestAnnualTotalAssets": 10000000000,
+    "latestAnnualSeparateAccountAssets": null,
+    "tangibleEquityIntangibles": null
+  },
+  "market": {
+    "pricePerShare": 10,
+    "priceDate": "2027-04-10",
+    "priceCurrency": "USD",
+    "sharesOutstanding": 100000000,
+    "reportingToPrice": null,
+    "usdToPrice": null,
+    "reportingCurrencyOverride": null,
+    "scoringDate": "2027-04-10"
+  },
+  "expect": {
+    "figures": {
+      "financial": {
+        "latestNetIncome": null,
+        "lowerEarnings": 132000000
+      }
+    },
+    "result": {
+      "scorecard": "Bank",
+      "checks": "PPPPPPPPPPPPPPPP",
+      "score": 16,
+      "maxPrice": 16.5,
+      "debtToBook": null,
+      "estimatedReturnCashFlow": null,
+      "estimatedReturnOwnerEarnings": null
+    }
+  }
+}

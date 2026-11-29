@@ -61,7 +61,7 @@ public class SharedCasesTests {
     }
 
     [Fact]
-    public void SharedCases_CoverTheOrdinaryList() {
+    public void SharedCases_CoverTheListOfLld11Point3() {
         HashSet<string> prefixes = new();
         foreach (ScoringTestCase testCase in TestCaseLoader.LoadAll())
             prefixes.Add(testCase.Id.Split('-')[0]);
@@ -84,6 +84,8 @@ public class SharedCasesTests {
             "C023", "C024", "C025", "C025b", "C026", "C027", "C028", "C029a", "C029b", "C030", "C030b",
             "C031a", "C031b", "C031c", "C032", "C033", "C034", "C035", "C036", "C037", "C038", "C039",
             "C040", "C041", "C042", "C043a", "C043b", "C044",
+            "F001", "F002", "F003", "F004", "F005a", "F005b", "F006", "F007", "F008", "F009a", "F009b",
+            "F010a", "F010b", "F011", "F012", "F013", "F014", "F015", "F016", "F017", "F018",
         };
         foreach (string prefix in laterCases) {
             if (!prefixes.Contains(prefix))
