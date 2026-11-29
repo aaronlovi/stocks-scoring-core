@@ -1,0 +1,210 @@
+{
+  "id": "C024-capex-median-netting-even-window",
+  "description": "Four years with sales 0, 10, 30, 60M: the median is the mean of 10M and 30M, 20M, so capex = 50, 40, 30, 30M (W-4).",
+  "rules": {
+    "aggregation": {},
+    "evaluation": {}
+  },
+  "input": {
+    "companyKey": "TC024",
+    "reportingCurrency": "USD",
+    "group": "None",
+    "excludeAociFromEconomicEarnings": false,
+    "years": [
+      {
+        "yearEnd": "2025-12-31",
+        "validForNetCashFlow": true,
+        "validForOwnerEarnings": true,
+        "netIncome": 180000000,
+        "reportedOperatingCashFlow": 250000000,
+        "depreciationAndAmortization": 60000000,
+        "depletion": 0,
+        "deferredTax": 5000000,
+        "otherNonCash": 0,
+        "workingCapitalChange": 5000000,
+        "capexPurchases": 50000000,
+        "capexIsNetOfSales": false,
+        "ppeSales": 0,
+        "changeInCash": 100000000,
+        "netDebtIssuance": 0,
+        "netCommonIssuance": 0,
+        "netPreferredIssuance": 0,
+        "dividendsPaid": 50000000
+      },
+      {
+        "yearEnd": "2024-12-31",
+        "validForNetCashFlow": true,
+        "validForOwnerEarnings": true,
+        "netIncome": 180000000,
+        "reportedOperatingCashFlow": 250000000,
+        "depreciationAndAmortization": 60000000,
+        "depletion": 0,
+        "deferredTax": 5000000,
+        "otherNonCash": 0,
+        "workingCapitalChange": 5000000,
+        "capexPurchases": 50000000,
+        "capexIsNetOfSales": false,
+        "ppeSales": 10000000,
+        "changeInCash": 100000000,
+        "netDebtIssuance": 0,
+        "netCommonIssuance": 0,
+        "netPreferredIssuance": 0,
+        "dividendsPaid": 50000000
+      },
+      {
+        "yearEnd": "2023-12-31",
+        "validForNetCashFlow": true,
+        "validForOwnerEarnings": true,
+        "netIncome": 180000000,
+        "reportedOperatingCashFlow": 250000000,
+        "depreciationAndAmortization": 60000000,
+        "depletion": 0,
+        "deferredTax": 5000000,
+        "otherNonCash": 0,
+        "workingCapitalChange": 5000000,
+        "capexPurchases": 50000000,
+        "capexIsNetOfSales": false,
+        "ppeSales": 30000000,
+        "changeInCash": 100000000,
+        "netDebtIssuance": 0,
+        "netCommonIssuance": 0,
+        "netPreferredIssuance": 0,
+        "dividendsPaid": 50000000
+      },
+      {
+        "yearEnd": "2022-12-31",
+        "validForNetCashFlow": true,
+        "validForOwnerEarnings": true,
+        "netIncome": 180000000,
+        "reportedOperatingCashFlow": 250000000,
+        "depreciationAndAmortization": 60000000,
+        "depletion": 0,
+        "deferredTax": 5000000,
+        "otherNonCash": 0,
+        "workingCapitalChange": 5000000,
+        "capexPurchases": 50000000,
+        "capexIsNetOfSales": false,
+        "ppeSales": 60000000,
+        "changeInCash": 100000000,
+        "netDebtIssuance": 0,
+        "netCommonIssuance": 0,
+        "netPreferredIssuance": 0,
+        "dividendsPaid": 50000000
+      }
+    ],
+    "annualBalanceSheets": [
+      {
+        "reportDate": "2025-12-31",
+        "equity": 1000000000,
+        "goodwill": 0,
+        "intangibles": 0,
+        "longTermDebt": 200000000,
+        "currentDebt": 50000000,
+        "retainedEarnings": 600000000,
+        "retainedEarningsEstimated": false,
+        "preferredValue": null,
+        "aoci": null
+      },
+      {
+        "reportDate": "2024-12-31",
+        "equity": 1000000000,
+        "goodwill": 0,
+        "intangibles": 0,
+        "longTermDebt": 200000000,
+        "currentDebt": 50000000,
+        "retainedEarnings": 550000000,
+        "retainedEarningsEstimated": false,
+        "preferredValue": null,
+        "aoci": null
+      },
+      {
+        "reportDate": "2023-12-31",
+        "equity": 1000000000,
+        "goodwill": 0,
+        "intangibles": 0,
+        "longTermDebt": 200000000,
+        "currentDebt": 50000000,
+        "retainedEarnings": 500000000,
+        "retainedEarningsEstimated": false,
+        "preferredValue": null,
+        "aoci": null
+      },
+      {
+        "reportDate": "2022-12-31",
+        "equity": 1000000000,
+        "goodwill": 0,
+        "intangibles": 0,
+        "longTermDebt": 200000000,
+        "currentDebt": 50000000,
+        "retainedEarnings": 450000000,
+        "retainedEarningsEstimated": false,
+        "preferredValue": null,
+        "aoci": null
+      },
+      {
+        "reportDate": "2021-12-31",
+        "equity": 1000000000,
+        "goodwill": 0,
+        "intangibles": 0,
+        "longTermDebt": 200000000,
+        "currentDebt": 50000000,
+        "retainedEarnings": 400000000,
+        "retainedEarningsEstimated": false,
+        "preferredValue": null,
+        "aoci": null
+      }
+    ],
+    "latestBalanceSheet": {
+      "reportDate": "2025-12-31",
+      "equity": 1000000000,
+      "goodwill": 0,
+      "intangibles": 0,
+      "longTermDebt": 200000000,
+      "currentDebt": 50000000,
+      "retainedEarnings": 600000000,
+      "retainedEarningsEstimated": false,
+      "preferredValue": null,
+      "aoci": null
+    },
+    "newestReportDate": "2026-03-31",
+    "financialYears": [],
+    "latestAnnualTotalAssets": null,
+    "latestAnnualSeparateAccountAssets": null,
+    "tangibleEquityIntangibles": null
+  },
+  "market": {
+    "pricePerShare": 10,
+    "priceDate": "2026-06-12",
+    "priceCurrency": "USD",
+    "sharesOutstanding": 100000000,
+    "reportingToPrice": null,
+    "usdToPrice": null,
+    "reportingCurrencyOverride": null,
+    "scoringDate": "2026-06-15"
+  },
+  "expect": {
+    "figures": {
+      "years": [
+        {
+          "capex": 50000000
+        },
+        {
+          "capex": 40000000
+        },
+        {
+          "capex": 30000000
+        },
+        {
+          "capex": 30000000
+        }
+      ],
+      "averageOwnerEarnings": 212500000.0
+    },
+    "result": {
+      "scorecard": "Ordinary",
+      "checks": "PPPPPPPPPPPPPPPP",
+      "score": 16,
+      "maxPrice": 18.75
+    }
+  }
+}

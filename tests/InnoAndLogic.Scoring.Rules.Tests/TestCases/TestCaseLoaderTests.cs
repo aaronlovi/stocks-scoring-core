@@ -80,6 +80,15 @@ public class SharedCasesTests {
             if (!prefixes.Contains($"C{number:000}"))
                 missing.Add($"C{number:000}");
         }
+        string[] laterCases = {
+            "C023", "C024", "C025", "C025b", "C026", "C027", "C028", "C029a", "C029b", "C030", "C030b",
+            "C031a", "C031b", "C031c", "C032", "C033", "C034", "C035", "C036", "C037", "C038", "C039",
+            "C040", "C041", "C042", "C043a", "C043b", "C044",
+        };
+        foreach (string prefix in laterCases) {
+            if (!prefixes.Contains(prefix))
+                missing.Add(prefix);
+        }
 
         Assert.Empty(missing);
     }
