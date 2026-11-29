@@ -28,6 +28,27 @@ public static class InputValidator {
         return ValidateFinancialYears(input);
     }
 
+    /// <summary>
+    /// Stage 2's market checks (LLD 7, Aaron 2026-11-29): the price currency and any override are currency codes, and
+    /// every FX rate given is positive. A missing price, share count or rate is not invalid.
+    /// </summary>
+    public static Result Validate(MarketInput market) {
+        ArgumentNullException.ThrowIfNull(market);
+
+        if (!CurrencyCode.IsValid(market.PriceCurrency))
+            return InvalidMarket($"PriceCurrency '{market.PriceCurrency}' is not three upper-case letters");
+        if (market.ReportingCurrencyOverride is not null && !CurrencyCode.IsValid(market.ReportingCurrencyOverride))
+            return InvalidMarket($"ReportingCurrencyOverride '{market.ReportingCurrencyOverride}' is not three upper-case letters");
+        if (market.ReportingToPrice is not null && market.ReportingToPrice.Rate <= 0m)
+            return InvalidMarket($"ReportingToPrice rate ({market.ReportingToPrice.Rate}) is not positive");
+        if (market.UsdToPrice is not null && market.UsdToPrice.Rate <= 0m)
+            return InvalidMarket($"UsdToPrice rate ({market.UsdToPrice.Rate}) is not positive");
+        return Result.Success;
+    }
+
+    private static Result InvalidMarket(FormattableString message) =>
+        Result.Failure(ErrorCodes.InvalidInput, $"market input: {FormattableString.Invariant(message)}");
+
     private static Result ValidateYears(CompanyInput input) {
         for (int i = 0; i < input.Years.Count; i++) {
             AnnualYear year = input.Years[i];

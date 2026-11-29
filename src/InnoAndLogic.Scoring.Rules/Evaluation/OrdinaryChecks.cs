@@ -7,11 +7,13 @@ using InnoAndLogic.Scoring.Rules.Options;
 
 namespace InnoAndLogic.Scoring.Rules.Evaluation;
 
-/// <summary>The ordinary scorecard's checks (LLD 7.2). Thresholds are constants: changing one is a major version.</summary>
+/// <summary>
+/// The ordinary scorecard's checks (LLD 7.2). Thresholds are constants (changing one is a major version), except checks
+/// 6 and 7, which pass at the max price's target return so that 16/16 implies a price at or below the max price (Q-28).
+/// </summary>
 internal static class OrdinaryChecks {
     internal const decimal MaxDebtToEquity = 0.5m;
     internal const decimal MaxPriceToBook = 3m;
-    internal const decimal MinEstimatedReturnPct = 5m;
     internal const decimal MaxEstimatedReturnPct = 40m;
     internal const decimal MaxDebtToBook = 1m;
     internal const int MinHistoryYears = 4;
@@ -33,8 +35,8 @@ internal static class OrdinaryChecks {
             PriceToBook(figures, r, marketCap),
             Positive(4, "Avg net cash flow", figures.AverageNetCashFlow),
             Positive(5, "Avg owner earnings", figures.AverageOwnerEarnings),
-            Above(6, "Est. return CF big enough", cashFlowReturn, MinEstimatedReturnPct),
-            Above(7, "Est. return OE big enough", ownerEarningsReturn, MinEstimatedReturnPct),
+            AtLeast(6, "Est. return CF big enough", cashFlowReturn, rules.MaxPriceTargetReturnPct),
+            AtLeast(7, "Est. return OE big enough", ownerEarningsReturn, rules.MaxPriceTargetReturnPct),
             Below(8, "Est. return CF not too big", cashFlowReturn, MaxEstimatedReturnPct),
             Below(9, "Est. return OE not too big", ReturnPct(figures.AverageOwnerEarnings, r, marketCap), MaxEstimatedReturnPct),
             RatioBelow(10, "Debt to book", figures.TotalDebt, figures.BookValue, MaxDebtToBook),
@@ -100,6 +102,10 @@ internal static class OrdinaryChecks {
 
     internal static CheckResult Above(int number, string name, decimal? figure, decimal limit) =>
         new(number, name, figure, Threshold("> ", limit), Outcome(figure, value => value > limit));
+
+    /// <summary>Pass at or above <paramref name="limit"/>: checks 6 and 7 use the max price's target return (Q-28).</summary>
+    internal static CheckResult AtLeast(int number, string name, decimal? figure, decimal limit) =>
+        new(number, name, figure, Threshold("≥ ", limit), Outcome(figure, value => value >= limit));
 
     internal static CheckResult Below(int number, string name, decimal? figure, decimal limit) =>
         new(number, name, figure, Threshold("< ", limit), Outcome(figure, value => value < limit));

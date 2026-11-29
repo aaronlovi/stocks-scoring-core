@@ -89,7 +89,7 @@ public class InputValidatorTests {
 
     [Fact]
     public void Validate_WithNull_Throws() {
-        Assert.Throws<ArgumentNullException>(() => InputValidator.Validate(null!));
+        Assert.Throws<ArgumentNullException>(() => InputValidator.Validate((CompanyInput)null!));
     }
 
     // --- ordering ---
@@ -191,5 +191,52 @@ public class InputValidatorTests {
     [Fact]
     public void Validate_WithAnInvalidYear_NamesTheYearEnd() {
         AssertInvalid(WithYear0(Company("2025-12-31", "2024-12-31"), year => year with { PpeSales = -1m }), "2025-12-31");
+    }
+
+    // --- market input ---
+
+    [Fact]
+    public void ValidateMarket_WithAValidMarket_Succeeds() {
+        Assert.True(InputValidator.Validate(Market()).IsSuccess);
+    }
+
+    [Fact]
+    public void ValidateMarket_WithNoQuoteSharesOrRates_Succeeds() {
+        Assert.True(InputValidator.Validate(Market(price: null, shares: null)).IsSuccess);
+    }
+
+    [Theory]
+    [InlineData("usd")]
+    [InlineData("US")]
+    public void ValidateMarket_WithAMalformedPriceCurrency_Fails(string currency) {
+        Result result = InputValidator.Validate(Market() with { PriceCurrency = currency });
+
+        Assert.Equal(ErrorCodes.InvalidInput, result.ErrorCode);
+        Assert.Contains("PriceCurrency", result.ErrorMessage);
+    }
+
+    [Fact]
+    public void ValidateMarket_WithAMalformedOverride_Fails() {
+        Result result = InputValidator.Validate(Market() with { ReportingCurrencyOverride = "eur" });
+
+        Assert.Equal(ErrorCodes.InvalidInput, result.ErrorCode);
+        Assert.Contains("ReportingCurrencyOverride", result.ErrorMessage);
+    }
+
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(-1.4)]
+    public void ValidateMarket_WithANonPositiveRate_Fails(double rate) {
+        Result reporting = InputValidator.Validate(Market() with { ReportingToPrice = Rate((decimal)rate, "2026-10-30") });
+        Result usd = InputValidator.Validate(Market() with { UsdToPrice = Rate((decimal)rate, "2026-10-30") });
+
+        Assert.Contains("ReportingToPrice", reporting.ErrorMessage);
+        Assert.Contains("UsdToPrice", usd.ErrorMessage);
+        Assert.Equal(ErrorCodes.InvalidInput, usd.ErrorCode);
+    }
+
+    [Fact]
+    public void ValidateMarket_WithNull_Throws() {
+        Assert.Throws<ArgumentNullException>(() => InputValidator.Validate((MarketInput)null!));
     }
 }

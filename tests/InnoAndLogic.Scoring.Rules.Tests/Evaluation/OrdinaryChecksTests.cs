@@ -122,12 +122,24 @@ public class OrdinaryChecksTests {
     // 6–9 estimated returns
 
     [Fact]
-    public void Check6_NeedsACashFlowReturnAboveFivePercent() {
+    public void Check6_NeedsACashFlowReturnOfAtLeastTheMaxPriceTarget() {
         Assert.Equal(10m, Check(6, Passing()).Figure);   // 100 × (60,000 + 40,000) ÷ 1,000,000
-        AssertOutcome(CheckOutcome.Fail, 6, Passing() with { AverageNetCashFlow = 10_000m });   // exactly 5
+        Assert.Equal("≥ 8", Check(6, Passing()).Threshold);
+        AssertOutcome(CheckOutcome.Pass, 6, Passing() with { AverageNetCashFlow = 40_000m });    // exactly 8
+        AssertOutcome(CheckOutcome.Fail, 6, Passing() with { AverageNetCashFlow = 39_900m });    // 7.99
+        AssertOutcome(CheckOutcome.Fail, 6, Passing() with { AverageNetCashFlow = 20_000m });    // 6, above the old 5
         AssertOutcome(CheckOutcome.NotAvailable, 6, Passing() with { AverageDividends = null });
         AssertOutcome(CheckOutcome.NotAvailable, 6, Passing(), marketCap: null);
         AssertOutcome(CheckOutcome.NotAvailable, 6, Passing(), NoRate);
+    }
+
+    [Fact]
+    public void Checks6And7_FollowTheConfiguredTargetReturn() {
+        IReadOnlyList<CheckResult> checks = OrdinaryChecks.Evaluate(Passing(), Same, 1_000_000m, Rules with { MaxPriceTargetReturnPct = 10.5m });
+
+        Assert.Equal(CheckOutcome.Fail, checks[5].Outcome);   // 10 < 10.5
+        Assert.Equal(CheckOutcome.Fail, checks[6].Outcome);   // 9 < 10.5
+        Assert.Equal("≥ 10.5", checks[5].Threshold);
     }
 
     [Fact]
@@ -143,7 +155,8 @@ public class OrdinaryChecksTests {
         Assert.Equal(9m, Check(7, Passing()).Figure);
         Assert.Equal(10m, Check(7, Passing() with { LatestOwnerEarnings = null }).Figure);
         Assert.Equal(10m, Check(7, Passing() with { LatestOwnerEarnings = 200_000m }).Figure);
-        AssertOutcome(CheckOutcome.Fail, 7, Passing() with { LatestOwnerEarnings = 50_000m });
+        AssertOutcome(CheckOutcome.Pass, 7, Passing() with { LatestOwnerEarnings = 80_000m });   // exactly 8
+        AssertOutcome(CheckOutcome.Fail, 7, Passing() with { LatestOwnerEarnings = 79_900m });   // 7.99
         AssertOutcome(CheckOutcome.NotAvailable, 7, Passing() with { AverageOwnerEarnings = null });
         AssertOutcome(CheckOutcome.NotAvailable, 7, Passing(), NoRate);
     }
