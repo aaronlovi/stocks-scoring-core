@@ -44,7 +44,7 @@ internal static class OrdinaryChecks {
             Checks.Positive(13, "Retained earnings increased", figures.AdjustedRetainedEarnings - figures.OldestRetainedEarnings),
             Checks.Roe(14, "ROE (CF)", figures.RoeCashFlow),
             Checks.Roe(15, "ROE (OE)", figures.RoeOwnerEarnings),
-            RoeConsistency(figures.RoeOwnerEarnings, rules),
+            RoeConsistencyCheck(figures.RoeOwnerEarnings, rules),
         };
     }
 
@@ -92,11 +92,12 @@ internal static class OrdinaryChecks {
     /// Check 16 (C-16): among the newest m = Min(entering years, window) years, those with ROE ≥ 10% must number at
     /// least Max(1, m − (window − min)); N/A when m is below the usable minimum. A year with no Pct can't pass.
     /// </summary>
-    private static CheckResult RoeConsistency(RoeResult roe, EvaluationRules rules) {
+    private static CheckResult RoeConsistencyCheck(RoeResult roe, EvaluationRules rules) {
         const int Number = 16;
         const string Name = "ROE (OE) consistent";
-        int usableYears = int.Min(roe.Years.Count, rules.RoeConsistencyWindowYears);
-        if (usableYears < rules.RoeConsistencyMinUsableYears) {
+        RoeConsistencyWindow window = RoeConsistency.Window(roe.Years.Count, rules);
+        int usableYears = window.ConsideredYears;
+        if (!window.Available) {
             string notAvailable = string.Create(CultureInfo.InvariantCulture, $"≥ {rules.RoeConsistencyMinUsableYears} usable years");
             return new CheckResult(Number, Name, null, notAvailable, CheckOutcome.NotAvailable);
         }
@@ -106,8 +107,7 @@ internal static class OrdinaryChecks {
             if (roe.Years[i].Pct >= Checks.MinRoePct)
                 passingYears++;
         }
-        int allowedMisses = rules.RoeConsistencyWindowYears - rules.RoeConsistencyMinYears;
-        int requiredYears = int.Max(1, usableYears - allowedMisses);
+        int requiredYears = window.RequiredYears;
         string threshold = string.Create(CultureInfo.InvariantCulture, $"≥ {requiredYears} of {usableYears} years ≥ 10%");
         return new CheckResult(Number, Name, passingYears, threshold, passingYears >= requiredYears ? CheckOutcome.Pass : CheckOutcome.Fail);
     }
