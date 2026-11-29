@@ -60,6 +60,30 @@ public class SharedCasesTests {
             yield return new object[] { testCase.Id };
     }
 
+    [Fact]
+    public void SharedCases_CoverTheOrdinaryList() {
+        HashSet<string> prefixes = new();
+        foreach (ScoringTestCase testCase in TestCaseLoader.LoadAll())
+            prefixes.Add(testCase.Id.Split('-')[0]);
+
+        List<string> missing = new();
+        for (int check = 1; check <= 16; check++) {
+            foreach (char outcome in "abc") {
+                if (check == 12 && outcome == 'c')
+                    continue;   // check 12 is never N/A
+                string prefix = $"C{check:000}{outcome}";
+                if (!prefixes.Contains(prefix))
+                    missing.Add(prefix);
+            }
+        }
+        for (int number = 17; number <= 22; number++) {
+            if (!prefixes.Contains($"C{number:000}"))
+                missing.Add($"C{number:000}");
+        }
+
+        Assert.Empty(missing);
+    }
+
     [Theory]
     [MemberData(nameof(CaseIds))]
     public void SharedCase_MatchesItsExpectations(string id) {
