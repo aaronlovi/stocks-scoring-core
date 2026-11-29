@@ -21,11 +21,17 @@ internal static class AnnualSheets {
     /// is at most <see cref="AggregationRules.OpeningMaxDays"/> before; null otherwise. Its equity may be null.
     /// </summary>
     internal static BalanceSheet? Opening(DateOnly yearEnd, IReadOnlyList<BalanceSheet> annualSheetsNewestFirst, AggregationRules rules) {
-        foreach (BalanceSheet sheet in annualSheetsNewestFirst) {
-            int daysBefore = yearEnd.DayNumber - sheet.ReportDate.DayNumber;
+        int index = OpeningIndex(yearEnd, annualSheetsNewestFirst, rules);
+        return index < 0 ? null : annualSheetsNewestFirst[index];
+    }
+
+    /// <summary>The position of <see cref="Opening"/>'s sheet in <paramref name="annualSheetsNewestFirst"/>; -1 = none.</summary>
+    internal static int OpeningIndex(DateOnly yearEnd, IReadOnlyList<BalanceSheet> annualSheetsNewestFirst, AggregationRules rules) {
+        for (int i = 0; i < annualSheetsNewestFirst.Count; i++) {
+            int daysBefore = yearEnd.DayNumber - annualSheetsNewestFirst[i].ReportDate.DayNumber;
             if (daysBefore >= rules.OpeningMinDays)
-                return daysBefore <= rules.OpeningMaxDays ? sheet : null;
+                return daysBefore <= rules.OpeningMaxDays ? i : -1;
         }
-        return null;
+        return -1;
     }
 }
