@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using InnoAndLogic.Scoring.Rules.Aggregation;
 using InnoAndLogic.Scoring.Rules.Common;
@@ -10,7 +11,14 @@ namespace InnoAndLogic.Scoring.Rules.Tests.Evaluation;
 public class OrdinaryChecksTests {
     private static readonly EvaluationRules Rules = new();
 
-    /// <summary>A company passing checks 1–13 at a market cap of 1,000,000 and r = u = 1.</summary>
+    private static RoeResult Roe(params decimal?[] pcts) {
+        List<RoeYear> years = new();
+        for (int i = 0; i < pcts.Length; i++)
+            years.Add(new RoeYear(new DateOnly(2025 - i, 12, 31), 15m, 100m, pcts[i]));
+        return new RoeResult(15m, false, pcts.Length, 15m * pcts.Length, 100m * pcts.Length, years);
+    }
+
+    /// <summary>A company passing all 16 checks at a market cap of 1,000,000 and r = u = 1.</summary>
     private static CompanyFigures Passing() => new() {
         ReportingCurrency = "USD",
         HistoryYears = 5,
@@ -23,6 +31,8 @@ public class OrdinaryChecksTests {
         LatestOwnerEarnings = 90_000m,
         AdjustedRetainedEarnings = 500m,
         OldestRetainedEarnings = 400m,
+        RoeCashFlow = Roe(15m, 15m, 15m, 15m, 15m),
+        RoeOwnerEarnings = Roe(15m, 15m, 15m, 15m, 15m),
     };
 
     private static readonly Conversion Same = new(1m, 1m, null, null, "USD", "USD", 150_000_000m);
@@ -40,10 +50,10 @@ public class OrdinaryChecksTests {
     }
 
     [Fact]
-    public void Evaluate_ReturnsChecksOneToThirteenInOrder() {
+    public void Evaluate_ReturnsSixteenChecksInOrder() {
         IReadOnlyList<CheckResult> checks = OrdinaryChecks.Evaluate(Passing(), Same, 1_000_000m, Rules);
 
-        Assert.Equal(13, checks.Count);
+        Assert.Equal(16, checks.Count);
         for (int i = 0; i < checks.Count; i++) {
             Assert.Equal(i + 1, checks[i].Number);
             Assert.Equal(CheckOutcome.Pass, checks[i].Outcome);
@@ -214,5 +224,56 @@ public class OrdinaryChecksTests {
 
         for (int i = 0; i < checks.Count; i++)
             Assert.Equal(checks[i].Number == 12 ? CheckOutcome.Fail : CheckOutcome.NotAvailable, checks[i].Outcome);
+    }
+
+    // 14, 15 ROE
+
+    [Fact]
+    public void Checks14And15_NeedTenPercentAndFailOnTheSignRule() {
+        AssertOutcome(CheckOutcome.Pass, 14, Passing() with { RoeCashFlow = Passing().RoeCashFlow with { Value = 10m } });
+        AssertOutcome(CheckOutcome.Fail, 14, Passing() with { RoeCashFlow = Passing().RoeCashFlow with { Value = 9.99m } });
+        AssertOutcome(CheckOutcome.Fail, 14, Passing() with { RoeCashFlow = Passing().RoeCashFlow with { SignFail = true } });
+        AssertOutcome(CheckOutcome.NotAvailable, 14, Passing() with { RoeCashFlow = RoeResult.Empty });
+        AssertOutcome(CheckOutcome.Fail, 15, Passing() with { RoeOwnerEarnings = Passing().RoeOwnerEarnings with { Value = 5m } });
+        AssertOutcome(CheckOutcome.NotAvailable, 15, Passing() with { RoeOwnerEarnings = RoeResult.Empty });
+        AssertOutcome(CheckOutcome.Pass, 15, Passing(), NoRate);
+    }
+
+    [Fact]
+    public void Checks14And15_WithASignFailAndNoValue_Fail() {
+        RoeResult zeroEquitySum = Passing().RoeOwnerEarnings with { Value = null, SignFail = true };
+
+        AssertOutcome(CheckOutcome.Fail, 15, Passing() with { RoeOwnerEarnings = zeroEquitySum });
+    }
+
+    // 16 ROE consistency
+
+    [Theory]
+    [InlineData(new double[] { 15, 15, 15, 15, 15 }, CheckOutcome.Pass)]
+    [InlineData(new double[] { 15, 15, 15, 15, 5 }, CheckOutcome.Pass)]       // one miss allowed (5 − 4)
+    [InlineData(new double[] { 15, 15, 15, 5, 5 }, CheckOutcome.Fail)]
+    [InlineData(new double[] { 10, 10, 10, 10, 0 }, CheckOutcome.Pass)]       // ≥ 10 passes a year
+    [InlineData(new double[] { 15, 15, 15, 15, 5, 5, 5 }, CheckOutcome.Pass)] // only the newest 5 count
+    [InlineData(new double[] { 15, 15, 15 }, CheckOutcome.Pass)]              // 3 usable: needs 2
+    [InlineData(new double[] { 15, 15, 5 }, CheckOutcome.Pass)]
+    [InlineData(new double[] { 15, 5, 5 }, CheckOutcome.Fail)]
+    [InlineData(new double[] { 15, 15 }, CheckOutcome.NotAvailable)]          // fewer than 3 usable
+    [InlineData(new double[] { }, CheckOutcome.NotAvailable)]
+    public void Check16_CountsTheNewestYearsAtTenPercent(double[] pcts, CheckOutcome expected) {
+        decimal?[] yearPcts = new decimal?[pcts.Length];
+        for (int i = 0; i < pcts.Length; i++)
+            yearPcts[i] = (decimal)pcts[i];
+
+        AssertOutcome(expected, 16, Passing() with { RoeOwnerEarnings = Roe(yearPcts) });
+    }
+
+    [Fact]
+    public void Check16_ANegativeEquityYearCantPass() {
+        AssertOutcome(CheckOutcome.Fail, 16, Passing() with { RoeOwnerEarnings = Roe(15m, 15m, 15m, null, null) });
+    }
+
+    [Fact]
+    public void Check16_ReportsThePassingYears() {
+        Assert.Equal(4m, Check(16, Passing() with { RoeOwnerEarnings = Roe(15m, 15m, 15m, 15m, 5m) }).Figure);
     }
 }

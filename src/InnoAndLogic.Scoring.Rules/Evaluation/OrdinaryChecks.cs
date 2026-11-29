@@ -17,9 +17,10 @@ internal static class OrdinaryChecks {
     internal const decimal MaxEstimatedReturnPct = 40m;
     internal const decimal MaxDebtToBook = 1m;
     internal const int MinHistoryYears = 4;
+    internal const decimal MinRoePct = 10m;
 
     /// <summary>
-    /// Checks 1–13 on unconverted <paramref name="figures"/>: amounts compared with the price or the floor are converted
+    /// All 16 ordinary checks on unconverted <paramref name="figures"/>: amounts compared with the price or the floor are converted
     /// with r; ratios of two amounts and sign-only checks need no rate.
     /// </summary>
     internal static IReadOnlyList<CheckResult> Evaluate(CompanyFigures figures, Conversion conversion, decimal? marketCap, EvaluationRules rules) {
@@ -43,6 +44,9 @@ internal static class OrdinaryChecks {
             Positive(11, "Retained earnings positive", figures.AdjustedRetainedEarnings),
             History(figures.HistoryYears),
             Positive(13, "Retained earnings increased", figures.AdjustedRetainedEarnings - figures.OldestRetainedEarnings),
+            Roe(14, "ROE (CF)", figures.RoeCashFlow),
+            Roe(15, "ROE (OE)", figures.RoeOwnerEarnings),
+            RoeConsistency(figures.RoeOwnerEarnings, rules),
         };
     }
 
@@ -92,6 +96,38 @@ internal static class OrdinaryChecks {
         decimal? priceToBook = Ratio(cap, bookValue * rate);
         CheckOutcome outcome = bookValue <= 0m ? CheckOutcome.Fail : (priceToBook <= MaxPriceToBook ? CheckOutcome.Pass : CheckOutcome.Fail);
         return new CheckResult(Number, Name, priceToBook, threshold, outcome);
+    }
+
+    /// <summary>An ROE check: Fail on the sign rule (even without a value), else N/A without a value, else Pass at ≥ 10%.</summary>
+    internal static CheckResult Roe(int number, string name, RoeResult roe) {
+        string threshold = Threshold("≥ ", MinRoePct);
+        if (roe.SignFail)
+            return new CheckResult(number, name, roe.Value, threshold, CheckOutcome.Fail);
+        return new CheckResult(number, name, roe.Value, threshold, Outcome(roe.Value, value => value >= MinRoePct));
+    }
+
+    /// <summary>
+    /// Check 16 (C-16): among the newest m = Min(entering years, window) years, those with ROE ≥ 10% must number at
+    /// least Max(1, m − (window − min)); N/A when m is below the usable minimum. A year with no Pct can't pass.
+    /// </summary>
+    private static CheckResult RoeConsistency(RoeResult roe, EvaluationRules rules) {
+        const int Number = 16;
+        const string Name = "ROE (OE) consistent";
+        int usableYears = int.Min(roe.Years.Count, rules.RoeConsistencyWindowYears);
+        if (usableYears < rules.RoeConsistencyMinUsableYears) {
+            string notAvailable = string.Create(CultureInfo.InvariantCulture, $"≥ {rules.RoeConsistencyMinUsableYears} usable years");
+            return new CheckResult(Number, Name, null, notAvailable, CheckOutcome.NotAvailable);
+        }
+
+        int passingYears = 0;
+        for (int i = 0; i < usableYears; i++) {
+            if (roe.Years[i].Pct >= MinRoePct)
+                passingYears++;
+        }
+        int allowedMisses = rules.RoeConsistencyWindowYears - rules.RoeConsistencyMinYears;
+        int requiredYears = int.Max(1, usableYears - allowedMisses);
+        string threshold = string.Create(CultureInfo.InvariantCulture, $"≥ {requiredYears} of {usableYears} years ≥ 10%");
+        return new CheckResult(Number, Name, passingYears, threshold, passingYears >= requiredYears ? CheckOutcome.Pass : CheckOutcome.Fail);
     }
 
     private static CheckResult History(int historyYears) =>
