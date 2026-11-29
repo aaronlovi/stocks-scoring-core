@@ -8,4 +8,12 @@
     <ProjectReference Include="..\InnoAndLogic.Scoring.Rules\InnoAndLogic.Scoring.Rules.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Migrations\*.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="InnoAndLogic.Scoring.Data.Tests" />
+  </ItemGroup>
+
 </Project>
