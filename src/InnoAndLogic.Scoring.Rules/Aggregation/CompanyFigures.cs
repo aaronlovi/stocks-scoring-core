@@ -42,7 +42,7 @@ public sealed record CompanyFigures {
     /// <summary>Intangibles excluding goodwill on the latest sheet.</summary>
     public decimal Intangibles { get; init; }
 
-    /// <summary>Equity − (goodwill + intangibles); null without equity.</summary>
+    /// <summary>Common equity less goodwill and intangibles: equity − the newest annual sheet's preferred value (Q-33, v1.3.0) − (goodwill + intangibles); null without equity.</summary>
     public decimal? BookValue { get; init; }
 
     /// <summary>Long-term debt on the latest sheet.</summary>

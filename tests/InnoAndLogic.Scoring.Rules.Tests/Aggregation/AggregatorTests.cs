@@ -74,6 +74,25 @@ public class AggregatorTests {
     }
 
     [Fact]
+    public void Aggregate_BookValue_LeavesOutTheNewestAnnualPreferred() {
+        // Q-33: common equity less goodwill and intangibles
+        CompanyInput input = Company("2025-12-31", "2024-12-31");
+        input = input with {
+            AnnualBalanceSheets = new[] { input.AnnualBalanceSheets[0] with { PreferredValue = 120m }, input.AnnualBalanceSheets[1] with { PreferredValue = 999m } },
+            LatestBalanceSheet = input.LatestBalanceSheet with { Goodwill = 100m, Intangibles = 50m },
+        };
+
+        Assert.Equal(1_000m - 120m - 150m, Aggregator.Aggregate(input, Rules).Value!.BookValue);
+    }
+
+    [Fact]
+    public void Aggregate_BookValue_WithoutAnnualSheets_LeavesOutNoPreferred() {
+        CompanyInput input = Company("2025-12-31") with { AnnualBalanceSheets = System.Array.Empty<BalanceSheet>() };
+
+        Assert.Equal(1_000m, Aggregator.Aggregate(input, Rules).Value!.BookValue);
+    }
+
+    [Fact]
     public void Aggregate_WithoutEquity_LeavesBookValueNull() {
         CompanyInput input = Company("2025-12-31");
         input = input with { LatestBalanceSheet = input.LatestBalanceSheet with { Equity = null } };

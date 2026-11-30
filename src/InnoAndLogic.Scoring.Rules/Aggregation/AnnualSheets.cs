@@ -34,4 +34,11 @@ internal static class AnnualSheets {
         }
         return -1;
     }
+
+    /// <summary>
+    /// The preferred value on the newest annual sheet, 0 when it isn't reported or there is no annual sheet: what book
+    /// value (Q-33) and tangible common equity take out of equity.
+    /// </summary>
+    internal static decimal NewestAnnualPreferred(IReadOnlyList<BalanceSheet> annualSheetsNewestFirst) =>
+        annualSheetsNewestFirst.Count > 0 ? annualSheetsNewestFirst[0].PreferredValue ?? 0m : 0m;
 }

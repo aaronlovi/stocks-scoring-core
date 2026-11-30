@@ -46,7 +46,7 @@ public static class Aggregator {
             Equity = latestSheet.Equity,
             Goodwill = latestSheet.Goodwill,
             Intangibles = latestSheet.Intangibles,
-            BookValue = latestSheet.Equity - (latestSheet.Goodwill + latestSheet.Intangibles),
+            BookValue = latestSheet.Equity - AnnualSheets.NewestAnnualPreferred(input.AnnualBalanceSheets) - (latestSheet.Goodwill + latestSheet.Intangibles),
             LongTermDebt = latestSheet.LongTermDebt,
             CurrentDebt = latestSheet.CurrentDebt,
             TotalDebt = latestSheet.LongTermDebt + latestSheet.CurrentDebt,

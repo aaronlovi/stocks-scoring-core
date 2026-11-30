@@ -252,7 +252,7 @@ internal static class FinancialAggregates {
 
     private static decimal? TangibleCommonEquity(CompanyInput input) {
         BalanceSheet latestSheet = input.LatestBalanceSheet;
-        decimal newestAnnualPreferred = input.AnnualBalanceSheets.Count > 0 ? input.AnnualBalanceSheets[0].PreferredValue ?? 0m : 0m;
+        decimal newestAnnualPreferred = AnnualSheets.NewestAnnualPreferred(input.AnnualBalanceSheets);
         return latestSheet.Equity - newestAnnualPreferred - latestSheet.Goodwill - (input.TangibleEquityIntangibles ?? latestSheet.Intangibles);
     }
 }
