@@ -1,6 +1,6 @@
 {
   "id": "C024-capex-median-netting-even-window",
-  "description": "Four years with sales 0, 10, 30, 60M: the median is the mean of 10M and 30M, 20M, so capex = 50, 40, 30, 30M (W-4).",
+  "description": "Four years with sales 0, 10, 30, 60M: the median is the mean of 10M and 30M, 20M, so capex = 50, 40, 30, 30M (W-4). Net cash flow leaves out the sales above the median of 20M (Q-32, v1.3.0): 10M and 40M, 12.5M a year, so the max price falls from 18.75 to 17.1875.",
   "rules": {
     "aggregation": {},
     "evaluation": {}
@@ -204,7 +204,7 @@
       "scorecard": "Ordinary",
       "checks": "PPPPPPPPPPPPPPPP",
       "score": 16,
-      "maxPrice": 18.75
+      "maxPrice": 17.1875
     }
   }
 }

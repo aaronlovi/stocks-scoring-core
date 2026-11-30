@@ -57,6 +57,8 @@ public static class InputValidator {
                 return Invalid(input, $"Years are not strictly newest first at {Iso(year.YearEnd)}");
             if (year.PpeSales < 0m)
                 return Invalid(input, $"PpeSales ({year.PpeSales}) is negative in the year ending {Iso(year.YearEnd)}");
+            if (year.BusinessSaleProceeds < 0m)
+                return Invalid(input, $"BusinessSaleProceeds ({year.BusinessSaleProceeds}) is negative in the year ending {Iso(year.YearEnd)}");
             if (year.DividendsPaid < 0m)
                 return Invalid(input, $"DividendsPaid ({year.DividendsPaid}) is negative in the year ending {Iso(year.YearEnd)}");
             if (!year.CapexIsNetOfSales && year.CapexPurchases < 0m)

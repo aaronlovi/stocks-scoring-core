@@ -23,7 +23,7 @@ public class WindowYearTests {
         Assert.Equal(100m, newest.CapexPurchases);
         Assert.Equal(80m, newest.Capex);              // sales 60 capped at the median 20
         Assert.Equal(220m, newest.OwnerEarnings);
-        Assert.Equal(40m, newest.NetCashFlow);
+        Assert.Equal(0m, newest.NetCashFlow);           // 40 less the 40 of sales above the median (Q-32)
         Assert.Same(window[0], years[0].Input);
         Assert.Equal(60m, years[1].Figures.Capex);
         Assert.Null(years[2].Figures.Capex);

@@ -1,6 +1,6 @@
 {
   "id": "C023-capex-median-netting-odd-window",
-  "description": "PP&E sales 10, 20, 30, 40, 50M: the median is 30M, so capex = 50M - min(sales, 30M) = 40, 30, 20, 20, 20M; OE 210, 220, 230, 230, 230M, average 224M (W-4).",
+  "description": "PP&E sales 10, 20, 30, 40, 50M: the median is 30M, so capex = 50M - min(sales, 30M) = 40, 30, 20, 20, 20M; OE 210, 220, 230, 230, 230M, average 224M (W-4). Net cash flow leaves out the sales above the median (Q-32, v1.3.0): 10M and 20M, 6M a year, so the max price falls from 18.75 to 18.00.",
   "rules": {
     "aggregation": {},
     "evaluation": {}
@@ -240,7 +240,7 @@
       "scorecard": "Ordinary",
       "checks": "PPPPPPPPPPPPPPPP",
       "score": 16,
-      "maxPrice": 18.75
+      "maxPrice": 18.0
     }
   }
 }

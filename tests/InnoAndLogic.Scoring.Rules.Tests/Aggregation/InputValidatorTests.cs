@@ -158,6 +158,11 @@ public class InputValidatorTests {
     // --- signs ---
 
     [Fact]
+    public void Validate_WithNegativeBusinessSaleProceeds_Fails() {
+        AssertInvalid(WithYear0(Company("2025-12-31", "2024-12-31"), year => year with { BusinessSaleProceeds = -1m }), "BusinessSaleProceeds");
+    }
+
+    [Fact]
     public void Validate_WithNegativePpeSales_Fails() {
         AssertInvalid(WithYear0(Company("2025-12-31", "2024-12-31"), year => year with { PpeSales = -1m }), "PpeSales");
     }

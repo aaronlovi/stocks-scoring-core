@@ -39,4 +39,11 @@ public sealed record AnnualYear(
     decimal NetDebtIssuance,
     decimal NetCommonIssuance,
     decimal NetPreferredIssuance,
-    decimal DividendsPaid);
+    decimal DividendsPaid) {
+    /// <summary>
+    /// Cash received in the year for businesses or subsidiaries sold, ≥ 0; 0 when none or not reported (v1.3.0, Q-32). Not
+    /// investments or PP&amp;E. Adapters pass the reported proceeds (net of cash disposed where the source reports it so) and
+    /// never a negative: a negative source figure counts as no proceeds. Net cash flow leaves it out.
+    /// </summary>
+    public decimal BusinessSaleProceeds { get; init; }
+}
